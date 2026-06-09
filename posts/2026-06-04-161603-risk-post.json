@@ -1,0 +1,23 @@
+{
+  "title": "HKMA Stablecoin Reserve Update",
+  "body": "HKMA has published updated reserve requirements for stablecoin issuers. Licensed operators must maintain 100% reserve backing.",
+  "date": "2026-06-04",
+  "topics": [
+    "stablecoin"
+  ],
+  "items": [
+    {
+      "id": "RI-001",
+      "type": "regulation",
+      "risk_label": "stablecoin",
+      "risk_level": "high",
+      "summary": "Test item",
+      "evidence": [],
+      "tags": [
+        "stablecoin"
+      ],
+      "source": "editor"
+    }
+  ],
+  "source": "editor"
+}

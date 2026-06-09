@@ -1,0 +1,48 @@
+{% extends "editor/base.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div class="text-xl font-semibold">Candidate Pool</div>
+  <a href="{{ url_for('candidate_new') }}" class="btn btn-primary">+ New Candidate</a>
+</div>
+
+<div class="flex gap-2 mb-4 flex-wrap">
+  <a href="{{ url_for('candidate_list') }}" class="chip px-3 py-1.5 rounded-full text-xs {% if current_filter == 'all' %}bg-sky-500/20 text-sky-200{% endif %}">All</a>
+  {% for s in ['candidate', 'analyzed', 'reviewed', 'published', 'rejected'] %}
+  <a href="{{ url_for('candidate_list', status=s) }}" class="chip px-3 py-1.5 rounded-full text-xs {% if current_filter == s %}bg-sky-500/20 text-sky-200{% endif %}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+{% if rows %}
+<div class="space-y-2">
+  {% for r in rows %}
+  <a href="{{ url_for('candidate_view', candidate_id=r.id) }}" class="block glass rounded-2xl p-4 hover:bg-slate-900/30 transition">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-sm font-semibold">{{ r.title[:100] }}</div>
+        <div class="flex flex-wrap items-center gap-2 mt-2 text-xs muted">
+          <span class="chip px-2 py-0.5 rounded">{{ r.status }}</span>
+          <span class="chip px-2 py-0.5 rounded">{{ r.category }}</span>
+          <span>{{ r.created_at[:10] }}</span>
+          {% if r.source_name %}<span>via {{ r.source_name }}</span>{% endif %}
+          {% if r.source_type and r.source_type != 'manual' %}<span class="chip px-2 py-0.5 rounded text-sky-300">{{ r.source_type }}</span>{% endif %}
+          {% if r.initial_score and r.initial_score > 0 %}<span class="chip px-2 py-0.5 rounded text-amber-300">{{ r.initial_score }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="shrink-0 text-xs muted">#{{ r.id }}</div>
+    </div>
+    {% if r.ai_summary %}
+    <div class="mt-2 text-xs muted line-clamp-2">{{ r.ai_summary[:150] }}</div>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass rounded-2xl p-8 text-center muted text-sm">
+  No candidates in this view.
+  <a href="{{ url_for('candidate_new') }}" class="block mt-2 text-sky-400 hover:underline">Add your first signal</a>
+</div>
+{% endif %}
+
+{% endblock %}

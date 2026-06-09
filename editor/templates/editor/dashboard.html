@@ -1,0 +1,90 @@
+{% extends "editor/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{# Status counts #}
+<div class="grid grid-cols-5 gap-4 mb-8">
+  {% set labels = {'candidate': 'Candidate', 'analyzed': 'Analyzed', 'reviewed': 'Ready', 'published': 'Published', 'rejected': 'Rejected'} %}
+  {% for status in ['candidate', 'analyzed', 'reviewed', 'published', 'rejected'] %}
+  <a href="{{ url_for('candidate_list', status=status) }}" class="glass rounded-2xl p-4 text-center hover:bg-slate-900/30 transition">
+    <div class="text-2xl font-bold">{{ counts.get(status, 0) }}</div>
+    <div class="text-xs muted mt-1">{{ labels[status] }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+{# Ops stats panel #}
+<div class="glass rounded-3xl p-5 mb-6">
+  <div class="text-sm font-semibold mb-3">Operations Summary (14-Day Validation)</div>
+  <div class="grid grid-cols-5 gap-4 text-center">
+    <div>
+      <div class="text-lg font-bold text-sky-300">{{ ops.total }}</div>
+      <div class="text-xs muted">Total Signals</div>
+    </div>
+    <div>
+      <div class="text-lg font-bold text-amber-300">{{ ops.ai_analyzed }}</div>
+      <div class="text-xs muted">AI Analyzed</div>
+    </div>
+    <div>
+      <div class="text-lg font-bold text-emerald-300">{{ ops.human_reviewed }}</div>
+      <div class="text-xs muted">Human Reviewed</div>
+    </div>
+    <div>
+      <div class="text-lg font-bold text-rose-300">{{ ops.rejected }}</div>
+      <div class="text-xs muted">Rejected</div>
+    </div>
+    <div>
+      <div class="text-lg font-bold text-purple-300">{{ ops.published }}</div>
+      <div class="text-xs muted">Published</div>
+    </div>
+  </div>
+
+  {% if ops.daily %}
+  <div class="mt-4">
+    <div class="text-xs muted mb-2">Daily Activity (last 14 days)</div>
+    <div class="space-y-1">
+      {% for d in ops.daily %}
+      <div class="flex items-center gap-3 text-xs">
+        <span class="w-24 shrink-0">{{ d.day }}</span>
+        <div class="flex-1 h-4 bg-slate-700/50 rounded-full overflow-hidden flex">
+          {% set total = d.total if d.total > 0 else 1 %}
+          <div class="h-full bg-sky-500/40" style="width: {{ (d.candidates / total * 100)|int }}%"></div>
+          <div class="h-full bg-emerald-500/40" style="width: {{ (d.published / total * 100)|int }}%"></div>
+        </div>
+        <span class="w-16 text-right muted">+{{ d.total }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{# Recent activity #}
+<div class="glass rounded-3xl p-5">
+  <div class="flex items-center justify-between mb-4">
+    <div class="text-sm font-semibold">Recent Activity</div>
+    <a href="{{ url_for('candidate_list') }}" class="text-xs text-sky-400 hover:underline">View all</a>
+  </div>
+
+  {% if recent %}
+  <div class="space-y-2">
+    {% for r in recent %}
+    <a href="{{ url_for('candidate_view', candidate_id=r.id) }}" class="block soft-border rounded-xl p-3 hover:bg-slate-900/30 transition">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-medium truncate">{{ r.title[:80] }}</div>
+        <span class="chip px-2 py-0.5 rounded text-xs">{{ r.status }}</span>
+      </div>
+      <div class="flex items-center gap-3 mt-1 text-xs muted">
+        <span>{{ r.category }}</span>
+        <span>{{ r.created_at[:10] }}</span>
+        {% if r.human_verdict %}<span>Verdict: {{ r.human_verdict }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="muted text-sm py-8 text-center">No candidates yet. <a href="{{ url_for('candidate_new') }}" class="text-sky-400 hover:underline">Add your first signal.</a></div>
+  {% endif %}
+</div>
+
+{% endblock %}

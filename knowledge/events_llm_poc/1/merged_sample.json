@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-9864",
+    "title_cn": "OFAC 制裁四家伊朗加密货币交易所",
+    "title_en": "OFAC Sanctions Four Iranian Crypto Exchanges (Nobitex, Wallex, Bitpin, Ramzinex) Under Economic Fury Campaign",
+    "published_at": "2026-06-02T12:00:00-04:00",
+    "collected_at": "2026-06-05T08:00:00+08:00",
+    "extracted_at": "2026-06-05T02:58:29+08:00",
+    "confidence": 1.0,
+    "source_candidate_id": 1,
+    "extraction_method": "hybrid_rule_llm",
+    "baseline_event_id": "RIE-20260605-9864",
+    "llm_changes": [
+      {
+        "field": "impact.business_impact",
+        "v1_value": "",
+        "llm_value": "All MSBs and payment processors with Iranian customer exposure must review transaction history. Four specific crypto exchanges (Nobitex, Wallex, Bitpin, Ramzinex) must be added to sanctions screening lists immediately. Secondary sanctions risk for non-US entities dealing with these platforms."
+      },
+      {
+        "field": "impact.compliance_impact",
+        "v1_value": "",
+        "llm_value": "Sanctions screening lists require immediate update for 4 named crypto exchanges and 2 named individuals. Transaction monitoring rules for Iranian crypto exposure need review. Non-US entities with US dollar clearing channels face secondary sanctions risk."
+      },
+      {
+        "field": "impact.china_relevance",
+        "v1_value": "low",
+        "llm_value": "indirect"
+      },
+      {
+        "field": "impact.china_relevance_detail",
+        "v1_value": "",
+        "llm_value": "Chinese MSB operators with US dollar clearing channels or Iranian remittance corridors need to screen against these sanctioned entities."
+      },
+      {
+        "field": "action.action_required",
+        "v1_value": false,
+        "llm_value": true
+      },
+      {
+        "field": "action.effective_date",
+        "v1_value": "",
+        "llm_value": "2026-06-02"
+      },
+      {
+        "field": "action.action_owner",
+        "v1_value": "",
+        "llm_value": "compliance_officer"
+      },
+      {
+        "field": "classification.urgency",
+        "v1_value": "informational",
+        "llm_value": "immediate"
+      },
+      {
+        "field": "classification.confidence",
+        "v1_value": "draft",
+        "llm_value": "confirmed"
+      },
+      {
+        "field": "meta.title_cn",
+        "v1_value": "",
+        "llm_value": "OFAC 制裁四家伊朗加密货币交易所"
+      },
+      {
+        "field": "action.action_type",
+        "v1_value": [],
+        "llm_value": [
+          "update_sanctions_screening",
+          "update_transaction_monitoring_rules"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "name": "OFAC",
+    "source_type": "regulatory_website",
+    "source_url": "https://ofac.treasury.gov/faqs/1257",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "GLOBAL",
+    "secondary": [],
+    "extraterritorial": true
+  },
+  "classification": {
+    "event_type": "enforcement_action",
+    "topic": "sanctions",
+    "subcategory": "",
+    "urgency": "immediate",
+    "confidence": "confirmed"
+  },
+  "entities": [
+    {
+      "name": "OFAC",
+      "type": "regulator",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "money_services_business",
+      "bank",
+      "payment_service_provider"
+    ],
+    "products": [
+      "cross_border_remittance",
+      "virtual_asset"
+    ],
+    "channels": [
+      "bank_transfer",
+      "crypto_exchange_platform"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "regulatory_penalty",
+      "licensing_restriction"
+    ],
+    "business_impact": "All MSBs and payment processors with Iranian customer exposure must review transaction history. Four specific crypto exchanges (Nobitex, Wallex, Bitpin, Ramzinex) must be added to sanctions screening lists immediately. Secondary sanctions risk for non-US entities dealing with these platforms.",
+    "compliance_impact": "Sanctions screening lists require immediate update for 4 named crypto exchanges and 2 named individuals. Transaction monitoring rules for Iranian crypto exposure need review. Non-US entities with US dollar clearing channels face secondary sanctions risk.",
+    "china_relevance": "indirect",
+    "china_relevance_detail": "Chinese MSB operators with US dollar clearing channels or Iranian remittance corridors need to screen against these sanctioned entities."
+  },
+  "action": {
+    "action_required": true,
+    "action_type": [],
+    "action_owner": "compliance_officer",
+    "effective_date": "2026-06-02",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": 1,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "sanction",
+      "ofac",
+      "designated",
+      "enforcement action"
+    ]
+  }
+}

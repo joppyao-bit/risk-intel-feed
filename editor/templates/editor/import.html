@@ -1,0 +1,66 @@
+{% extends "editor/base.html" %}
+{% block title %}Import Candidates{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <div class="text-xl font-semibold">Agent Candidate Import</div>
+    <div class="text-xs muted mt-1">
+      Agent-sourced candidates in pool: <strong>{{ agent_count }}</strong> / {{ total_candidates }} total
+    </div>
+  </div>
+  <a href="{{ url_for('candidate_list') }}?status=candidate" class="btn btn-secondary text-xs">
+    View Pool →
+  </a>
+</div>
+
+{% if files %}
+<div class="glass rounded-3xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-slate-700 text-xs muted">
+        <th class="text-left px-5 py-3 font-medium">Filename</th>
+        <th class="text-right px-5 py-3 font-medium">Size</th>
+        <th class="text-right px-5 py-3 font-medium">Modified</th>
+        <th class="text-right px-5 py-3 font-medium">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in files %}
+      <tr class="border-b border-slate-800/50 hover:bg-slate-800/20 transition">
+        <td class="px-5 py-3 font-medium">{{ f.name }}</td>
+        <td class="px-5 py-3 text-right muted">{{ f.size }} B</td>
+        <td class="px-5 py-3 text-right muted">{{ f.mtime }}</td>
+        <td class="px-5 py-3 text-right">
+          <form method="POST" action="{{ url_for('import_execute', filename=f.name) }}"
+                onsubmit="return confirm('Import {{ f.name }} into Candidate Pool?')">
+            <button type="submit" class="btn btn-primary text-xs">Import</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="glass rounded-3xl p-8 text-center muted text-sm">
+  <div class="mb-2">No candidate JSONL files found.</div>
+  <div class="text-xs">Place <code class="chip px-2 py-0.5 rounded">import_YYYYMMDD.jsonl</code> files in <code class="chip px-2 py-0.5 rounded">candidates/</code></div>
+  <div class="mt-4">
+    <a href="{{ url_for('candidate_new') }}" class="btn btn-secondary text-xs">Or add manually →</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="mt-8 glass rounded-3xl p-5">
+  <div class="text-sm font-semibold mb-3">How it works</div>
+  <div class="space-y-2 text-xs muted leading-relaxed">
+    <p>1. Agent produces <code class="chip px-1.5 py-0.5 rounded">candidates/import_YYYYMMDD.jsonl</code> after reading web sources.</p>
+    <p>2. Each JSONL entry = one candidate signal with title, source, summary, relevance score.</p>
+    <p>3. Click <strong>Import</strong> to add to Candidate Pool — dedup by URL and title.</p>
+    <p>4. Review imported candidates in the Editor, then Analyze → Review → Publish.</p>
+    <p class="mt-2">CLI alternative: <code class="chip px-1.5 py-0.5 rounded">python3 scripts/import_candidates.py</code> (supports <code class="chip px-1.5 py-0.5 rounded">--dry-run</code>)</p>
+  </div>
+</div>
+
+{% endblock %}

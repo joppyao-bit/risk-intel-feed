@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-2262",
+    "title_cn": "",
+    "title_en": "Source: OFAC Press Release, June 2026\nLanguage: English\nCategory: sanctions / crypto\nUse: Test liter",
+    "published_at": "2026-06-05",
+    "collected_at": "2026-06-05",
+    "extracted_at": "2026-06-05T02:32:29+08:00",
+    "confidence": 1.0,
+    "source_candidate_id": null
+  },
+  "source": {
+    "name": "OFAC",
+    "source_type": "regulatory_website",
+    "source_url": "",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "US",
+    "secondary": [],
+    "extraterritorial": true
+  },
+  "classification": {
+    "event_type": "enforcement_action",
+    "topic": "sanctions",
+    "subcategory": "",
+    "urgency": "immediate",
+    "confidence": "confirmed"
+  },
+  "entities": [
+    {
+      "name": "OFAC",
+      "type": "regulator",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "money_services_business",
+      "bank",
+      "payment_service_provider"
+    ],
+    "products": [
+      "cross_border_remittance",
+      "virtual_asset"
+    ],
+    "channels": [
+      "bank_transfer",
+      "crypto_exchange_platform"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "regulatory_penalty",
+      "licensing_restriction"
+    ],
+    "business_impact": "",
+    "compliance_impact": "",
+    "china_relevance": "low",
+    "china_relevance_detail": ""
+  },
+  "action": {
+    "action_required": true,
+    "action_type": [
+      "update_sanctions_screening"
+    ],
+    "action_owner": "compliance_officer",
+    "effective_date": "",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": null,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "sanction",
+      "ofac",
+      "designated",
+      "blocked"
+    ]
+  }
+}

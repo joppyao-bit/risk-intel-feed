@@ -1,0 +1,182 @@
+{% extends "editor/base.html" %}
+{% block title %}Candidate #{{ c.id }}{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <div class="text-xs muted">Candidate #{{ c.id }}</div>
+    <div class="text-xl font-semibold mt-1">{{ c.title }}</div>
+  </div>
+  <div class="flex gap-2">
+    <span class="chip px-3 py-1.5 rounded-full text-xs">{{ c.status }}</span>
+    <span class="chip px-3 py-1.5 rounded-full text-xs">{{ c.category }}</span>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  {# Left: raw data #}
+  <div class="lg:col-span-5 space-y-4">
+    <div class="glass rounded-3xl p-5">
+      <div class="text-sm font-semibold mb-3">Source</div>
+      <div class="space-y-2 text-xs">
+        <div><span class="muted">Source:</span> {{ c.source_name }}</div>
+        {% if c.source_type and c.source_type != 'manual' %}
+        <div><span class="muted">Source type:</span> <span class="chip px-2 py-0.5 rounded">{{ c.source_type }}</span></div>
+        {% endif %}
+        {% if c.source_url %}<div><span class="muted">URL:</span> <a href="{{ c.source_url }}" target="_blank" class="text-sky-400 hover:underline">{{ c.source_url[:60] }}</a></div>{% endif %}
+        {% if c.region and c.region != '' and c.region != '[]' %}
+        <div><span class="muted">Region:</span> {{ c.region | from_json | join(', ') }}</div>
+        {% endif %}
+        {% if c.tags and c.tags != '[]' %}
+        <div><span class="muted">Tags:</span>
+          {% for tag in c.tags | from_json %}
+          <span class="chip px-2 py-0.5 rounded inline-block mt-0.5">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if c.initial_score and c.initial_score > 0 %}
+        <div><span class="muted">Agent score:</span> {{ c.initial_score }}/10
+          <span class="chip px-2 py-0.5 rounded">weight: {{ c.source_weight }}</span>
+        </div>
+        {% endif %}
+        {% if c.relevance_reason %}
+        <div><span class="muted">Relevance:</span> <span class="text-slate-200">{{ c.relevance_reason[:120] }}</span></div>
+        {% endif %}
+        {% if c.entities and c.entities != '[]' %}
+        <div><span class="muted">Entities:</span>
+          {% for ent in c.entities | from_json %}
+          <span class="chip px-2 py-0.5 rounded inline-block mt-0.5">{{ ent.name }} <span class="muted">({{ ent.type }})</span></span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div><span class="muted">Created:</span> {{ c.created_at }}</div>
+        <div><span class="muted">Updated:</span> {{ c.updated_at }}</div>
+      </div>
+    </div>
+
+    <div class="glass rounded-3xl p-5">
+      <div class="text-sm font-semibold mb-3">Raw Text</div>
+      <pre class="text-xs muted whitespace-pre-wrap leading-relaxed">{{ c.raw_text or '(no text)' }}</pre>
+    </div>
+
+    {# Actions #}
+    <div class="glass rounded-3xl p-5">
+      <div class="text-sm font-semibold mb-3">Actions</div>
+      <div class="space-y-2">
+        {% if c.status in ('candidate',) %}
+        <form method="POST" action="{{ url_for('analyze', candidate_id=c.id) }}">
+          <button type="submit" class="btn btn-primary w-full">🤖 Run AI Analysis</button>
+        </form>
+        {% endif %}
+
+        {% if c.status in ('analyzed', 'reviewed') %}
+        <a href="{{ url_for('review', candidate_id=c.id) }}" class="btn btn-warning w-full text-center block">✎ Review & Edit</a>
+        {% endif %}
+
+        {% if analysis and review and review.human_verdict == 'accept' and c.status != 'published' %}
+        <form method="POST" action="{{ url_for('publish', candidate_id=c.id) }}" onsubmit="return confirm('Publish this post to the site?')">
+          <button type="submit" class="btn btn-success w-full">📤 Publish to Site</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Status log timeline #}
+    <div class="glass rounded-3xl p-5">
+      <div class="text-sm font-semibold mb-3">Activity Log</div>
+      <div id="status-timeline" class="text-xs space-y-2">
+        <div class="muted">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  {# Right: AI + Review #}
+  <div class="lg:col-span-7 space-y-4">
+    {% if analysis %}
+    <div class="glass rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-sm font-semibold">AI Analysis</div>
+        <span class="chip px-2 py-0.5 rounded text-xs">model: {{ analysis.model_used }}</span>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <span class="text-xs muted">Summary:</span>
+          <p class="text-sm mt-1">{{ analysis.ai_summary }}</p>
+        </div>
+        <div class="flex gap-4 text-xs">
+          <div><span class="muted">Risk level:</span> <span class="chip px-2 py-0.5 rounded">{{ analysis.ai_risk_level }}</span></div>
+          <div><span class="muted">Category:</span> <span class="chip px-2 py-0.5 rounded">{{ analysis.ai_category }}</span></div>
+        </div>
+        {% set items = analysis.ai_items_json | from_json %}
+        {% if items %}
+        <div>
+          <span class="text-xs muted">Risk items:</span>
+          {% for it in items %}
+          <div class="soft-border rounded-xl p-3 mt-2">
+            <div class="text-xs font-medium">{{ it.summary }}</div>
+            <div class="flex gap-2 mt-1 text-xs muted">
+              <span>{{ it.risk_label }}</span>
+              <span>{{ it.risk_level }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="glass rounded-3xl p-8 text-center muted text-sm">
+      No AI analysis yet. Click "Run AI Analysis" to generate.
+    </div>
+    {% endif %}
+
+    {% if review %}
+    <div class="glass rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-sm font-semibold">Human Review</div>
+        <span class="chip px-2 py-0.5 rounded text-xs">verdict: {{ review.human_verdict or 'pending' }}</span>
+      </div>
+      {% if review.human_notes %}
+      <div class="text-xs muted mb-2">Notes: {{ review.human_notes }}</div>
+      {% endif %}
+      {% if review.edited_title %}
+      <div class="text-xs"><span class="muted">Edited title:</span> {{ review.edited_title }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Fetch status log for this candidate via the API endpoint
+(async function() {
+  try {
+    const resp = await fetch('/editor/api/candidate/{{ c.id }}/logs');
+    if (!resp.ok) { throw new Error('API error'); }
+    const logs = await resp.json();
+    const container = document.getElementById('status-timeline');
+    if (logs.length === 0) {
+      container.innerHTML = '<div class="muted">No activity recorded yet.</div>';
+      return;
+    }
+    container.innerHTML = logs.map(log => {
+      const time = (log.created_at || '').slice(11, 19);
+      const date = (log.created_at || '').slice(0, 10);
+      return '<div class="flex items-start gap-2">' +
+        '<div class="w-2 h-2 rounded-full mt-1 bg-sky-400 shrink-0"></div>' +
+        '<div><div><span class="font-medium">' + log.to_status + '</span>' +
+        (log.from_status ? ' <span class="muted">(was ' + log.from_status + ')</span>' : '') +
+        '</div>' +
+        (log.note ? '<div class="muted">' + log.note + '</div>' : '') +
+        '<div class="muted text-2xs">' + date + ' ' + time + '</div>' +
+        '</div></div>';
+    }).join('');
+  } catch(e) {
+    document.getElementById('status-timeline').innerHTML = '<div class="muted">Failed to load activity log.</div>';
+  }
+})();
+</script>
+{% endblock %}

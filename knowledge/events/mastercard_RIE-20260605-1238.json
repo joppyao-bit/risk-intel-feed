@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-1238",
+    "title_cn": "",
+    "title_en": "Title: Mastercard ECP and Excessive Authorization Attempts Fee Increase — $0.50 Per Retry Over 20 in",
+    "published_at": "2026-06-05",
+    "collected_at": "2026-06-05",
+    "extracted_at": "2026-06-05T02:37:45+08:00",
+    "confidence": 1.0,
+    "source_candidate_id": null
+  },
+  "source": {
+    "name": "Mastercard",
+    "source_type": "card_network",
+    "source_url": "",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "GLOBAL",
+    "secondary": [],
+    "extraterritorial": false
+  },
+  "classification": {
+    "event_type": "payment_operations",
+    "topic": "card_acquiring",
+    "subcategory": "",
+    "urgency": "short_term",
+    "confidence": "confirmed"
+  },
+  "entities": [
+    {
+      "name": "Mastercard",
+      "type": "card_network",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "card_acquiring_bank",
+      "merchant",
+      "payment_service_provider"
+    ],
+    "products": [
+      "card_acquiring"
+    ],
+    "channels": [
+      "pos_terminal",
+      "online_payment"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "financial_loss",
+      "operational_disruption"
+    ],
+    "business_impact": "",
+    "compliance_impact": "",
+    "china_relevance": "direct",
+    "china_relevance_detail": ""
+  },
+  "action": {
+    "action_required": true,
+    "action_type": [
+      "adjust_pricing_fee_structure",
+      "update_terms_of_service"
+    ],
+    "action_owner": "product_manager",
+    "effective_date": "",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": null,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "chargeback",
+      "visa",
+      "mastercard",
+      "acquirer"
+    ]
+  }
+}

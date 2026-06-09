@@ -1,0 +1,25 @@
+{
+  "title": "HKMA Updates Stablecoin Reserve Rules — Q3 2026",
+  "body": "HKMA has published updated reserve requirements for stablecoin issuers operating in Hong Kong. Licensed operators must maintain 100% reserve backing in high-quality liquid assets, with monthly attestation reports required. The new rules take effect in Q3 2026. This follows HKMA's consultative approach to building a comprehensive stablecoin regulatory framework, positioning Hong Kong as a leading digital asset hub. Industry participants should prepare for increased compliance reporting obligations and potential liquidity management adjustments.",
+  "date": "2026-06-04",
+  "topics": [
+    "stablecoin"
+  ],
+  "items": [
+    {
+      "id": "RI-20260604-0001",
+      "type": "regulation",
+      "risk_label": "stablecoin",
+      "risk_level": "high",
+      "summary": "HKMA mandates 100% reserve backing for stablecoin issuers, effective Q3 2026",
+      "evidence": [
+        "HKMA press release 2026-06-04"
+      ],
+      "tags": [
+        "stablecoin"
+      ],
+      "source": "editor"
+    }
+  ],
+  "source": "editor"
+}

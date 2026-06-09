@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-2582",
+    "title_cn": "",
+    "title_en": "Source: Reserve Bank of India, Master Direction, May 2026\nLanguage: English\nCategory: crossborder / ",
+    "published_at": "2026-06-05",
+    "collected_at": "2026-06-05",
+    "extracted_at": "2026-06-05T02:32:29+08:00",
+    "confidence": 0.5,
+    "source_candidate_id": null
+  },
+  "source": {
+    "name": "RBI",
+    "source_type": "regulatory_website",
+    "source_url": "",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "IN",
+    "secondary": [],
+    "extraterritorial": false
+  },
+  "classification": {
+    "event_type": "regulatory_signal",
+    "topic": "payment_services_licensing",
+    "subcategory": "",
+    "urgency": "short_term",
+    "confidence": "draft"
+  },
+  "entities": [
+    {
+      "name": "RBI",
+      "type": "regulator",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "payment_service_provider",
+      "bank"
+    ],
+    "products": [
+      "cross_border_remittance",
+      "e_money"
+    ],
+    "channels": [
+      "bank_transfer",
+      "mobile_wallet"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "compliance_cost_increase",
+      "licensing_restriction"
+    ],
+    "business_impact": "",
+    "compliance_impact": "",
+    "china_relevance": "indirect",
+    "china_relevance_detail": ""
+  },
+  "action": {
+    "action_required": true,
+    "action_type": [
+      "review_license_application",
+      "conduct_impact_assessment"
+    ],
+    "action_owner": "compliance_officer",
+    "effective_date": "",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": null,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "rule"
+    ]
+  }
+}

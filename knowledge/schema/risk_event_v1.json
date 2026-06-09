@@ -1,0 +1,507 @@
+{
+  "$schema": "risk_event_v1",
+  "version": "1.0",
+  "description": "Unified knowledge model for Risk Intel Event — covers regulatory signals, enforcement actions, payment operations, market structure, stablecoin/settlement, and KYB/AML practices.",
+  "editorial_framework_mapping": {
+    "regulatory_signal": "栏目一：监管信号",
+    "enforcement_action": "栏目二：执法观察",
+    "market_structure": "栏目三：市场结构",
+    "payment_operations": "栏目四：支付运营",
+    "stablecoin_settlement": "栏目五：稳定币与结算",
+    "kyb_aml_practice": "栏目六：KYB/AML 实践"
+  },
+  "fields": {
+    "meta": {
+      "type": "object",
+      "required": true,
+      "description": "Event metadata",
+      "fields": {
+        "event_id": {
+          "type": "string",
+          "required": true,
+          "pattern": "^RIE-\\d{8}-\\d{4}$",
+          "description": "Unique event ID, format: RIE-YYYYMMDD-NNNN",
+          "example": "RIE-20260604-0001"
+        },
+        "title_cn": {
+          "type": "string",
+          "required": true,
+          "description": "Chinese event title (terminology_normalized preferred)",
+          "max_length": 120
+        },
+        "title_en": {
+          "type": "string",
+          "required": true,
+          "description": "Original English title from candidate",
+          "max_length": 200
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date",
+          "required": true,
+          "description": "Original publication date (YYYY-MM-DD)"
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date",
+          "required": true,
+          "description": "System collection date (YYYY-MM-DD)"
+        },
+        "extracted_at": {
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Knowledge extraction timestamp"
+        },
+        "confidence": {
+          "type": "number",
+          "required": true,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Extraction confidence score (0.0-1.0)",
+          "example": 0.92
+        },
+        "source_candidate_id": {
+          "type": "integer",
+          "required": false,
+          "description": "FK to candidates.id if extracted from a candidate"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": true,
+      "description": "Source of the event",
+      "fields": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Issuing institution name",
+          "enum": ["MAS", "HKMA", "OFAC", "FinCEN", "FATF", "RBI", "FSA", "FCA", "EBA", "Visa", "Mastercard", "UnionPay", "SWIFT", "FED", "ECB", "PBOC", "UN", "EU", "Other"],
+          "example": "OFAC"
+        },
+        "source_type": {
+          "type": "string",
+          "required": true,
+          "enum": ["regulatory_website", "card_network", "news_aggregator", "official_gazette", "press_release", "consultation_paper", "industry_report", "other"],
+          "description": "Type of source document"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "required": false,
+          "description": "Original source URL"
+        },
+        "reference_number": {
+          "type": "string",
+          "required": false,
+          "description": "Official reference number (e.g., PSN01, Mastercard Circular, MAS Notice)"
+        }
+      }
+    },
+    "jurisdiction": {
+      "type": "object",
+      "required": true,
+      "description": "Jurisdictional scope",
+      "fields": {
+        "primary": {
+          "type": "string",
+          "required": true,
+          "description": "Primary jurisdiction code (ISO 3166-1 alpha-2 or 'global')",
+          "enum": ["SG", "HK", "US", "UK", "IN", "JP", "EU", "CN", "AU", "global", "other"],
+          "example": "US"
+        },
+        "secondary": {
+          "type": "array",
+          "required": false,
+          "items": {"type": "string"},
+          "description": "Affected jurisdictions beyond primary",
+          "example": ["IR", "global"]
+        },
+        "extraterritorial": {
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the action has extraterritorial effect (e.g., OFAC sanctions, GDPR)"
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "required": true,
+      "description": "Signal classification per Editorial Framework",
+      "fields": {
+        "event_type": {
+          "type": "string",
+          "required": true,
+          "enum": ["regulatory_signal", "enforcement_action", "market_structure", "payment_operations", "stablecoin_settlement", "kyb_aml_practice"],
+          "description": "Type of event (maps to Editorial Framework columns)"
+        },
+        "topic": {
+          "type": "string",
+          "required": true,
+          "enum": [
+            "stablecoin_regulation",
+            "crypto_asset",
+            "payment_services_licensing",
+            "money_transmitter",
+            "cross_border_remittance",
+            "card_acquiring",
+            "chargeback",
+            "sanctions",
+            "aml_cft",
+            "kyb_cdd_edd",
+            "beneficial_ownership",
+            "travel_rule",
+            "data_privacy",
+            "open_banking",
+            "cbdc",
+            "settlement_systems",
+            "fraud_prevention",
+            "market_entry",
+            "capital_control",
+            "foreign_exchange",
+            "other"
+          ],
+          "description": "Specific topic within event_type"
+        },
+        "subcategory": {
+          "type": "string",
+          "required": false,
+          "description": "Free-text subcategory for finer granularity",
+          "example": "VASP guidance, stablecoin reserve requirement, LRS remittance limit"
+        },
+        "urgency": {
+          "type": "string",
+          "required": true,
+          "enum": ["immediate", "short_term", "medium_term", "long_term", "informational"],
+          "description": "How urgently market participants need to act"
+        },
+        "confidence": {
+          "type": "string",
+          "required": true,
+          "enum": ["confirmed", "draft", "proposal", "rumor"],
+          "description": "Confidence in the event's occurrence/status"
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "required": true,
+      "description": "Named entities involved",
+      "items": {
+        "type": "object",
+        "fields": {
+          "name": {
+            "type": "string",
+            "required": true,
+            "description": "Entity name"
+          },
+          "type": {
+            "type": "string",
+            "required": true,
+            "enum": ["regulator", "card_network", "financial_institution", "payment_service_provider", "crypto_exchange", "sanctioned_entity", "industry_body", "consultancy", "other"],
+            "description": "Entity type"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "enum": ["publisher", "target", "affected", "observer", "enforcer", "advisor"],
+            "description": "Role in this event"
+          }
+        }
+      },
+      "examples": [
+        {"name": "OFAC", "type": "regulator", "role": "publisher"},
+        {"name": "Nobitex", "type": "crypto_exchange", "role": "target"}
+      ]
+    },
+    "affected_parties": {
+      "type": "object",
+      "required": true,
+      "description": "Who is affected and how",
+      "fields": {
+        "directly_affected": {
+          "type": "array",
+          "required": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "money_services_business",
+              "payment_service_provider",
+              "bank",
+              "crypto_exchange",
+              "stablecoin_issuer",
+              "card_acquiring_bank",
+              "merchant",
+              "fintech",
+              "remittance_operator",
+              "all_market_participants",
+              "other"
+            ]
+          },
+          "description": "Entities directly affected by this event"
+        },
+        "products": {
+          "type": "array",
+          "required": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "cross_border_remittance",
+              "card_acquiring",
+              "virtual_asset",
+              "stablecoin",
+              "e_money",
+              "payment_gateway",
+              "bnpl",
+              "digital_banking",
+              "travel_cheque",
+              "forex",
+              "other"
+            ]
+          },
+          "description": "Products/services affected"
+        },
+        "channels": {
+          "type": "array",
+          "required": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "online_payment",
+              "pos_terminal",
+              "mobile_wallet",
+              "bank_transfer",
+              "crypto_exchange_platform",
+              "atm",
+              "correspondent_banking",
+              "other"
+            ]
+          },
+          "description": "Payment channels affected"
+        }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "required": true,
+      "description": "Impact assessment across multiple dimensions",
+      "fields": {
+        "risk_type": {
+          "type": "array",
+          "required": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "regulatory_penalty",
+              "licensing_restriction",
+              "operational_disruption",
+              "reputational_damage",
+              "financial_loss",
+              "market_access_restriction",
+              "compliance_cost_increase",
+              "legal_exposure",
+              "other"
+            ]
+          },
+          "description": "Types of risk introduced or escalated"
+        },
+        "business_impact": {
+          "type": "string",
+          "required": true,
+          "max_length": 300,
+          "description": "Business impact summary (localized_interpretation level)",
+          "example": "MPI license holders need to review reserve asset custody arrangements; compliance cost expected to increase 15-20%."
+        },
+        "compliance_impact": {
+          "type": "string",
+          "required": true,
+          "max_length": 300,
+          "description": "Compliance-specific impact (policy, screening, reporting changes)",
+          "example": "Sanctions screening lists require immediate update; transaction monitoring rules for Iranian crypto exposure need review."
+        },
+        "china_relevance": {
+          "type": "string",
+          "required": true,
+          "enum": ["direct", "indirect", "low", "none"],
+          "description": "Relevance to China's cross-border payment industry"
+        },
+        "china_relevance_detail": {
+          "type": "string",
+          "required": false,
+          "max_length": 200,
+          "description": "Explanation of China relevance",
+          "example": "Chinese MSB operators with US dollar clearing channels need to screen against these sanctioned entities."
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": true,
+      "description": "Required actions and ownership",
+      "fields": {
+        "action_required": {
+          "type": "boolean",
+          "required": true,
+          "description": "Whether action is required from affected parties"
+        },
+        "action_type": {
+          "type": "array",
+          "required": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "update_sanctions_screening",
+              "update_kyc_cdd_policy",
+              "update_aml_program",
+              "update_transaction_monitoring_rules",
+              "review_license_application",
+              "adjust_pricing_fee_structure",
+              "update_terms_of_service",
+              "remediate_compliance_gap",
+              "file_regulatory_report",
+              "conduct_impact_assessment",
+              "no_action_required",
+              "other"
+            ]
+          },
+          "description": "Specific actions to take"
+        },
+        "action_owner": {
+          "type": "string",
+          "required": false,
+          "enum": [
+            "compliance_officer",
+            "mlro",
+            "legal_counsel",
+            "product_manager",
+            "risk_manager",
+            "management",
+            "all_departments",
+            "external_advisor",
+            "not_applicable"
+          ],
+          "description": "Who should own this action"
+        },
+        "effective_date": {
+          "type": "string",
+          "format": "date",
+          "required": false,
+          "description": "When the regulation/rule takes effect (YYYY-MM-DD)"
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date",
+          "required": false,
+          "description": "Compliance deadline if different from effective_date"
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "required": true,
+      "description": "Cross-references to other system components",
+      "fields": {
+        "candidate_id": {
+          "type": "integer",
+          "required": false,
+          "description": "FK to candidates table"
+        },
+        "agent_json_path": {
+          "type": "string",
+          "required": false,
+          "description": "Path to corresponding agent.json output"
+        },
+        "related_event_ids": {
+          "type": "array",
+          "required": false,
+          "items": {"type": "string"},
+          "description": "IDs of related knowledge events for trend/sequence tracking"
+        },
+        "editorial_score": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Editorial Framework relevance score (from review stage)"
+        },
+        "glossary_terms_matched": {
+          "type": "array",
+          "required": false,
+          "items": {"type": "string"},
+          "description": "Glossary terms matched during extraction"
+        }
+      }
+    }
+  },
+  "required_root_fields": [
+    "meta",
+    "source",
+    "jurisdiction",
+    "classification",
+    "entities",
+    "affected_parties",
+    "impact",
+    "action",
+    "references"
+  ],
+  "example": {
+    "meta": {
+      "event_id": "RIE-20260604-0001",
+      "title_cn": "HKMA更新稳定币储备规则：要求100%储备资产覆盖",
+      "title_en": "HKMA Updates Stablecoin Reserve Rules — Q3 2026",
+      "published_at": "2026-06-04",
+      "collected_at": "2026-06-04",
+      "extracted_at": "2026-06-05T10:00:00+08:00",
+      "confidence": 0.95,
+      "source_candidate_id": 1
+    },
+    "source": {
+      "name": "HKMA",
+      "source_type": "press_release",
+      "source_url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/06/20260604-3/",
+      "reference_number": "HKMA/PR/2026-123"
+    },
+    "jurisdiction": {
+      "primary": "HK",
+      "secondary": ["global"],
+      "extraterritorial": false
+    },
+    "classification": {
+      "event_type": "regulatory_signal",
+      "topic": "stablecoin_regulation",
+      "subcategory": "stablecoin reserve requirement",
+      "urgency": "short_term",
+      "confidence": "confirmed"
+    },
+    "entities": [
+      {"name": "HKMA", "type": "regulator", "role": "publisher"}
+    ],
+    "affected_parties": {
+      "directly_affected": ["stablecoin_issuer", "payment_service_provider"],
+      "products": ["stablecoin", "virtual_asset"],
+      "channels": ["mobile_wallet", "online_payment"]
+    },
+    "impact": {
+      "risk_type": ["compliance_cost_increase", "licensing_restriction"],
+      "business_impact": "稳定币发行人和支付服务商需审核储备资产托管安排，合规成本预计上升15-20%。",
+      "compliance_impact": "需建立独立的储备资产审计机制，更新用户资金隔离披露文件。",
+      "china_relevance": "indirect",
+      "china_relevance_detail": "香港持牌稳定币发行人与内地跨境支付场景的衔接尚未明确，但可作为行业参考。"
+    },
+    "action": {
+      "action_required": true,
+      "action_type": ["review_license_application", "update_aml_program"],
+      "action_owner": "compliance_officer",
+      "effective_date": "2026-12-31",
+      "deadline": "2026-09-30"
+    },
+    "references": {
+      "candidate_id": 1,
+      "agent_json_path": "outputs/2026-06-04-163010-risk-post/agent.json",
+      "related_event_ids": [],
+      "editorial_score": 38,
+      "glossary_terms_matched": ["stablecoin", "reserve_asset", "settlement"]
+    }
+  }
+}

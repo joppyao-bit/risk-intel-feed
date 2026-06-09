@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "intelligence_v1",
+  "title": "Intelligence Event v1",
+  "description": "Unified intelligence schema for human-readable briefs derived from knowledge events. Supports 4 output formats (analyst_note, executive_brief, weekly_insight, wechat_draft) via rule-based template filling.",
+  "type": "object",
+  "required": [
+    "meta", "headline", "executive_summary", "why_it_matters",
+    "affected_parties", "impact", "recommended_actions",
+    "monitoring_points", "source_event_ids", "format_outputs"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["intelligence_id", "format", "generated_at", "confidence"],
+      "properties": {
+        "intelligence_id": {
+          "type": "string",
+          "description": "Unique ID, e.g. INT-20260605-001"
+        },
+        "format": {
+          "type": "string",
+          "enum": ["unified", "analyst_note", "executive_brief", "weekly_insight", "wechat_draft"],
+          "description": "unified = full schema; others = single-format output"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 generation timestamp"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.0,
+          "description": "Aggregated confidence from source event"
+        }
+      }
+    },
+    "headline": {
+      "type": "string",
+      "description": "Short headline (Chinese preferred, fallback to English)"
+    },
+    "headline_en": {
+      "type": "string",
+      "description": "English headline"
+    },
+    "executive_summary": {
+      "type": "string",
+      "description": "2-3 sentence summary: what happened, why it matters"
+    },
+    "why_it_matters": {
+      "type": "string",
+      "description": "Why this event deserves attention"
+    },
+    "affected_parties": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "Human-readable list of affected entity types"
+        },
+        "products": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Affected product categories"
+        },
+        "channels": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Affected business channels"
+        }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "properties": {
+        "business_impact": {
+          "type": "string",
+          "description": "Business model impact description"
+        },
+        "compliance_impact": {
+          "type": "string",
+          "description": "Compliance/regulatory impact description"
+        },
+        "china_relevance": {
+          "type": "string",
+          "enum": ["direct", "indirect", "low", "none"],
+          "description": "Relevance to Chinese payment industry"
+        },
+        "china_relevance_detail": {
+          "type": "string",
+          "description": "Detailed explanation of China relevance"
+        }
+      }
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string" },
+          "owner": { "type": "string" },
+          "deadline": { "type": "string" }
+        }
+      },
+      "description": "Actionable recommendations"
+    },
+    "monitoring_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "point": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      },
+      "description": "Items to monitor going forward"
+    },
+    "source_event_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Source knowledge event IDs"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "jurisdiction": { "type": "string" }
+      }
+    },
+    "format_outputs": {
+      "type": "object",
+      "properties": {
+        "analyst_note": {
+          "type": "object",
+          "properties": {
+            "markdown": { "type": "string" },
+            "word_count": { "type": "integer" }
+          }
+        },
+        "executive_brief": {
+          "type": "object",
+          "properties": {
+            "markdown": { "type": "string" },
+            "word_count": { "type": "integer" }
+          }
+        },
+        "weekly_insight": {
+          "type": "object",
+          "properties": {
+            "markdown": { "type": "string" },
+            "word_count": { "type": "integer" }
+          }
+        },
+        "wechat_draft": {
+          "type": "object",
+          "properties": {
+            "markdown": { "type": "string" },
+            "word_count": { "type": "integer" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "跨境支付机构在稳定币、外卡与B2B收款中的风险观察",
+  "body": "跨境支付机构在连接不同支付网络时面临多层风险暴露。\n\n**稳定币结算风险**：USDT/USDC在跨境B2B收款中的使用率持续上升，但储备金透明度参差不齐。部分二线稳定币发行商未按HKMA指引(https://www.hkma.gov.hk) 进行1:1储备审计。交易对手方通过未托管钱包转移稳定币时，Travel Rule合规责任会落在支付机构而非链上。\n\n**外卡收单风险**：跨境商户通过Visa/Mastercard收单时，chargeback率若超过1.5%将触发高风险监控计划。部分支付机构为增加交易量降低KYC标准，导致商户侧欺诈交易暴露。根据FATF第16项建议(https://www.fatf-gafi.org)，支付机构需对业务关系全生命周期实施尽职调查。\n\n**B2B收款合规**：企业客户间的大额高频交易在制裁筛查(OFAC SDN List)和交易监控中易产生大量误报。香港MSO牌照持有者需按香港海关指引保存7年交易记录。央行数字货币(CBDC)在多边跨境桥接方案中的合规逻辑尚不清晰。\n\n> 观察：风险在结算层和合规层叠加，单一环节的漏洞可能穿透多层风控。",
+  "date": "2026-06-04",
+  "topics": ["stablecoin", "crossborder", "compliance"],
+  "items": [
+    {
+      "id": "RI-20260604-0001",
+      "type": "observation",
+      "risk_label": "stablecoin_reserve",
+      "risk_level": "medium",
+      "summary": "二线稳定币发行商储备审计不透明，HKMA指引执行力度不足",
+      "evidence": ["https://www.hkma.gov.hk"],
+      "tags": ["stablecoin", "reserve", "HKMA"],
+      "source": "manual"
+    },
+    {
+      "id": "RI-20260604-0002",
+      "type": "observation",
+      "risk_label": "card_acquiring",
+      "risk_level": "medium",
+      "summary": "跨境商户chargeback率高，部分机构KYC降级增加欺诈暴露风险",
+      "evidence": ["https://www.fatf-gafi.org"],
+      "tags": ["cards", "chargeback", "KYC"],
+      "source": "manual"
+    },
+    {
+      "id": "RI-20260604-0003",
+      "type": "observation",
+      "risk_label": "b2b_compliance",
+      "risk_level": "low",
+      "summary": "B2B大额交易OFAC筛查误报率高，CBDC合规框架不清晰",
+      "evidence": [],
+      "tags": ["B2B", "sanctions", "CBDC"],
+      "source": "manual"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "last_updated": null,
+  "total_articles": 0,
+  "by_category": {},
+  "summary": {
+    "total_views": 0,
+    "total_reposts": 0,
+    "total_comments": 0,
+    "total_new_contacts": 0,
+    "total_private_messages": 0,
+    "total_group_shares": 0,
+    "total_consultation_requests": 0,
+    "avg_score": null
+  },
+  "top_articles": {
+    "by_views": [],
+    "by_reposts": [],
+    "by_score": []
+  },
+  "articles": []
+}

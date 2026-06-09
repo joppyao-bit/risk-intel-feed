@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""
+build_site.py — 最小可用发布脚本
+
+从 posts/ 读取结构化 JSON + Markdown 内容，
+生成 feeds/latest.json, feeds/latest.md 和 posts/index.html。
+
+用法：
+  python3 scripts/build_site.py              # 构建并写入文件
+  python3 scripts/build_site.py --dry-run    # 预览，不写入文件
+
+退出码：
+  0 — 构建成功
+  1 — 构建失败（无有效内容）
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+SITE_DIR = Path(__file__).resolve().parent.parent
+POSTS_DIR = SITE_DIR / "posts"
+FEEDS_DIR = SITE_DIR / "feeds"
+BUILD_LOG = SITE_DIR / "build.log"
+
+
+def log(msg: str):
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{ts}] {msg}"
+    print(line)
+    with open(BUILD_LOG, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def find_post_files() -> list[dict]:
+    """Scan posts/ for *.json files with structured data, return sorted by date desc."""
+    posts = []
+    if not POSTS_DIR.exists():
+        log(f"ERROR: {POSTS_DIR} does not exist")
+        return posts
+
+    for f in sorted(POSTS_DIR.glob("*.json")):
+        if f.name == "index.html":
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            date = data.get("date", "")
+            # Extract date from filename if not in JSON
+            if not date:
+                m = re.match(r"(\d{4}-\d{2}-\d{2})", f.stem)
+                if m:
+                    date = m.group(1)
+            posts.append({
+                "file_stem": f.stem,
+                "json_path": f,
+                "md_path": POSTS_DIR / f"{f.stem}.md",
+                "date": date,
+                "data": data,
+            })
+        except (json.JSONDecodeError, Exception) as e:
+            log(f"WARN: Skipping {f.name}: {e}")
+
+    # Sort by date descending (newest first)
+    posts.sort(key=lambda p: p["date"], reverse=True)
+    return posts
+
+
+def build_latest_json(posts: list[dict], dry_run: bool) -> bool:
+    """Generate feeds/latest.json from the most recent post."""
+    if not posts:
+        log("ERROR: No posts found, cannot build latest.json")
+        return False
+
+    latest = posts[0]
+    data = latest["data"]
+    title = data.get("title", latest["file_stem"])
+    post_date = latest["date"] or datetime.now().strftime("%Y-%m-%d")
+    topics = data.get("topics", [])
+    items = data.get("items", [])
+
+    feed = {
+        "version": 1,
+        "updated_at": f"{post_date}T00:00:00Z",
+        "topics": topics,
+        "items": items,
+    }
+
+    if dry_run:
+        print("--- feeds/latest.json (preview) ---")
+        print(json.dumps(feed, indent=2, ensure_ascii=False))
+        return True
+
+    FEEDS_DIR.mkdir(parents=True, exist_ok=True)
+    (FEEDS_DIR / "latest.json").write_text(
+        json.dumps(feed, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    log(f"Wrote feeds/latest.json ({len(items)} items from '{title}')")
+    return True
+
+
+def build_latest_md(posts: list[dict], dry_run: bool) -> bool:
+    """Generate feeds/latest.md from the most recent post's markdown."""
+    if not posts:
+        log("ERROR: No posts found, cannot build latest.md")
+        return False
+
+    latest = posts[0]
+    md_path = latest["md_path"]
+
+    if md_path.exists():
+        content = md_path.read_text(encoding="utf-8")
+    else:
+        # Fall back to JSON body
+        body = latest["data"].get("body", "")
+        title = latest["data"].get("title", latest["file_stem"])
+        content = f"# {title}\n\n{body}\n"
+
+    if dry_run:
+        print("--- feeds/latest.md (preview) ---")
+        print(content[:500] + ("..." if len(content) > 500 else ""))
+        return True
+
+    FEEDS_DIR.mkdir(parents=True, exist_ok=True)
+    (FEEDS_DIR / "latest.md").write_text(content, encoding="utf-8")
+    log(f"Wrote feeds/latest.md from '{latest['file_stem']}.md'")
+    return True
+
+
+def build_posts_index(posts: list[dict], dry_run: bool) -> bool:
+    """Generate posts/index.html from all post files."""
+    if not posts:
+        log("ERROR: No posts, cannot build posts/index.html")
+        return False
+
+    # Build JS array of post entries
+    post_entries = []
+    for p in posts:
+        md_file = f"{p['file_stem']}.md"
+        title = p["data"].get("title", p["file_stem"])
+        topics = p["data"].get("topics", [])
+        topic_str = topics[0] if topics else "risk"
+        post_entries.append({
+            "file": md_file,
+            "date": p["date"],
+            "topic": topic_str,
+            "title": title,
+        })
+
+    posts_json = json.dumps(post_entries, ensure_ascii=False)
+
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Posts — Risk Intel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {{ color-scheme: dark; }}
+    .glass {{ background: rgba(15, 23, 42, .55); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, .18); }}
+    .soft-border {{ border: 1px solid rgba(148, 163, 184, .16); }}
+    .muted {{ color: rgba(226, 232, 240, .78); }}
+    .chip {{ border: 1px solid rgba(148, 163, 184, .22); background: rgba(2, 6, 23, .35); }}
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 p-8">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-8">
+      <a href="../index.html" class="text-sky-400 hover:underline">← Back to Home</a>
+      <h1 class="text-2xl font-semibold">📝 Posts</h1>
+    </div>
+
+    <div id="posts" class="space-y-4">
+      <div class="muted">Loading posts...</div>
+    </div>
+  </div>
+
+  <script>
+    // Auto-generated by build_site.py on {datetime.now().strftime("%Y-%m-%d %H:%M")}
+    const POSTS = {posts_json};
+
+    async function loadPosts() {{
+      const container = document.getElementById('posts');
+
+      if (POSTS.length === 0) {{
+        container.innerHTML = '<div class="muted">No posts yet.</div>';
+        return;
+      }}
+
+      let html = '';
+      for (const post of POSTS) {{
+        html += `
+          <div class="glass rounded-xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="chip px-2 py-1 rounded text-xs">$\{{post.topic}}</span>
+              <span class="muted text-sm">$\{{post.date}}</span>
+            </div>
+            <a href="$\{{post.file}}" class="block mt-2 text-lg font-semibold hover:text-sky-400">$\{{post.title}} →</a>
+          </div>
+        `;
+      }}
+      container.innerHTML = html;
+    }}
+    loadPosts();
+  </script>
+</body>
+</html>
+"""
+
+    if dry_run:
+        print("--- posts/index.html (preview, first 300 chars) ---")
+        print(html[:300])
+        return True
+
+    (POSTS_DIR / "index.html").write_text(html, encoding="utf-8")
+    log(f"Wrote posts/index.html ({len(posts)} posts)")
+    return True
+
+
+def cleanup_seed_feed(topics: list[str]) -> list[dict]:
+    """Remove seed items that reference example.com/web3 from feed data."""
+    cleaned = []
+    for item in topics:
+        source = item.get("source", "")
+        evidence = item.get("evidence", [])
+        if source == "seed":
+            continue
+        if any("example.com" in e for e in evidence):
+            continue
+        cleaned.append(item)
+    return cleaned
+
+
+def validate_outputs() -> bool:
+    """Validate that all output files exist and contain valid content."""
+    errors = []
+
+    json_path = FEEDS_DIR / "latest.json"
+    if not json_path.exists():
+        errors.append("feeds/latest.json missing")
+    else:
+        try:
+            data = json.loads(json_path.read_text(encoding="utf-8"))
+            if not data.get("items"):
+                errors.append("feeds/latest.json has empty items")
+        except json.JSONDecodeError:
+            errors.append("feeds/latest.json is invalid JSON")
+
+    md_path = FEEDS_DIR / "latest.md"
+    if not md_path.exists():
+        errors.append("feeds/latest.md missing")
+
+    posts_html = POSTS_DIR / "index.html"
+    if not posts_html.exists():
+        errors.append("posts/index.html missing")
+
+    if errors:
+        for e in errors:
+            log(f"VALIDATION FAILED: {e}")
+        return False
+
+    log("Validation passed: all output files present and valid")
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build Risk Intel site from posts")
+    parser.add_argument("--dry-run", action="store_true", help="Preview only, no file writes")
+    args = parser.parse_args()
+
+    log("=== Build started ===")
+
+    posts = find_post_files()
+    log(f"Found {len(posts)} posts")
+
+    if not posts:
+        log("ERROR: No valid posts found")
+        sys.exit(1)
+
+    ok = True
+    ok &= build_latest_json(posts, args.dry_run)
+    ok &= build_latest_md(posts, args.dry_run)
+    ok &= build_posts_index(posts, args.dry_run)
+
+    if not ok:
+        log("FAILED: One or more build steps failed")
+        sys.exit(1)
+
+    if not args.dry_run:
+        if not validate_outputs():
+            log("FAILED: Output validation failed")
+            sys.exit(1)
+        log("=== Build completed successfully ===")
+    else:
+        log("=== Dry-run complete ===")
+
+
+if __name__ == "__main__":
+    main()

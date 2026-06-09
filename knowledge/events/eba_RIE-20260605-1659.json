@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-1659",
+    "title_cn": "",
+    "title_en": "Title: NYDFS and European Banking Authority Sign MoU for Cross-Border Stablecoin Oversight\n\nRelevanc",
+    "published_at": "2026-06-05",
+    "collected_at": "2026-06-05",
+    "extracted_at": "2026-06-05T02:37:45+08:00",
+    "confidence": 0.85,
+    "source_candidate_id": null
+  },
+  "source": {
+    "name": "EBA",
+    "source_type": "regulatory_website",
+    "source_url": "",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "EU",
+    "secondary": [],
+    "extraterritorial": false
+  },
+  "classification": {
+    "event_type": "stablecoin_settlement",
+    "topic": "stablecoin_regulation",
+    "subcategory": "",
+    "urgency": "medium_term",
+    "confidence": "confirmed"
+  },
+  "entities": [
+    {
+      "name": "EBA",
+      "type": "regulator",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "stablecoin_issuer",
+      "crypto_exchange",
+      "payment_service_provider"
+    ],
+    "products": [
+      "stablecoin",
+      "virtual_asset"
+    ],
+    "channels": [
+      "crypto_exchange_platform",
+      "mobile_wallet"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "compliance_cost_increase",
+      "legal_exposure"
+    ],
+    "business_impact": "",
+    "compliance_impact": "",
+    "china_relevance": "indirect",
+    "china_relevance_detail": ""
+  },
+  "action": {
+    "action_required": false,
+    "action_type": [
+      "review_license_application",
+      "update_aml_program"
+    ],
+    "action_owner": "compliance_officer",
+    "effective_date": "",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": null,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "stablecoin"
+    ]
+  }
+}

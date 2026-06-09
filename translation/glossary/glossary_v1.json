@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-06-05",
+    "language_pair": "en-zh",
+    "domain": "cross-border_payment_compliance",
+    "description": "跨境支付监管领域英中术语表 v1 — 覆盖稳定币、外卡收单、MSB/MSO、KYB/AML、制裁合规等子领域"
+  },
+  "terms": [
+    {
+      "english": "stablecoin",
+      "preferred_cn": "稳定币",
+      "keep_english": false,
+      "category": "core_asset",
+      "notes": "不可译为'稳定币种'或'稳定数字货币'。首次出现可括号标注英文。",
+      "forbidden_translations": ["稳定币种", "稳定数字货币", "稳定代币"]
+    },
+    {
+      "english": "card acquiring",
+      "preferred_cn": "银行卡收单",
+      "keep_english": false,
+      "category": "business_model",
+      "notes": "指商户银行卡收单业务，不可省略'银行卡'三字。注意区分 merchant acquisition（商户收单，范围更广）。",
+      "forbidden_translations": ["卡获取", "收单", "卡收单业务"]
+    },
+    {
+      "english": "merchant acquisition",
+      "preferred_cn": "商户收单",
+      "keep_english": false,
+      "category": "business_model",
+      "notes": "范围比 card acquiring 更广，可包含非银行卡支付方式。",
+      "forbidden_translations": ["商户获取", "商户收购"]
+    },
+    {
+      "english": "payment aggregator",
+      "preferred_cn": "支付聚合商",
+      "keep_english": false,
+      "category": "business_model",
+      "notes": "指聚合多家支付通道的服务商。缩写 PA 不常用，建议全称。",
+      "forbidden_translations": ["支付聚合器", "支付集合商"]
+    },
+    {
+      "english": "payment gateway",
+      "preferred_cn": "支付网关",
+      "keep_english": false,
+      "category": "infrastructure",
+      "notes": "技术层面的支付网关。区别于 payment aggregator（业务层面）。",
+      "forbidden_translations": ["支付大门", "支付通道"]
+    },
+    {
+      "english": "money transmitter",
+      "preferred_cn": "货币转移服务商",
+      "keep_english": true,
+      "category": "license_holder",
+      "notes": "美国体系用语（FinCEN 注册）。首次出现时括号标注英文缩写 MT。不可泛化为'支付公司'。",
+      "forbidden_translations": ["货币传输商", "资金转移商", "支付公司"]
+    },
+    {
+      "english": "money services business",
+      "preferred_cn": "货币服务企业",
+      "keep_english": true,
+      "category": "license_holder",
+      "notes": "美国 FinCEN 注册类别。缩写 MSB 在英文行业文中极常用，中文行文建议首次全称后保留 MSB。",
+      "forbidden_translations": ["货币服务商", "金融服务企业"]
+    },
+    {
+      "english": "money service operator",
+      "preferred_cn": "货币服务经营者",
+      "keep_english": true,
+      "category": "license_holder",
+      "notes": "香港海关 MSO 牌照体系。缩写 MSO 极为常用。注意与 MSB 的区别：MSO 是香港体系，MSB 是美国体系。",
+      "forbidden_translations": ["金钱服务经营者", "货币运营商"]
+    },
+    {
+      "english": "major payment institution",
+      "preferred_cn": "主要支付机构",
+      "keep_english": true,
+      "category": "license_holder",
+      "notes": "新加坡 MAS 支付服务法案下的持牌类别。缩写 MPI。与 SPI（标准支付机构）对照使用。",
+      "forbidden_translations": ["大型支付机构", "主要支付公司"]
+    },
+    {
+      "english": "standard payment institution",
+      "preferred_cn": "标准支付机构",
+      "keep_english": true,
+      "category": "license_holder",
+      "notes": "新加坡 MAS 支付服务法案下的持牌类别。缩写 SPI。",
+      "forbidden_translations": ["普通支付机构", "标准支付公司"]
+    },
+    {
+      "english": "remittance",
+      "preferred_cn": "汇款",
+      "keep_english": false,
+      "category": "business_model",
+      "notes": "特指跨境或跨地区的汇款业务。区别于 transfer（转账，范围更广，含境内）。",
+      "forbidden_translations": ["汇付", "汇款服务"]
+    },
+    {
+      "english": "cross-border payment",
+      "preferred_cn": "跨境支付",
+      "keep_english": false,
+      "category": "business_domain",
+      "notes": "行业通用术语。注意跨境汇款（cross-border remittance）是本术语的子集。",
+      "forbidden_translations": ["跨国支付", "跨境交易"]
+    },
+    {
+      "english": "chargeback",
+      "preferred_cn": "拒付",
+      "keep_english": true,
+      "category": "operations",
+      "notes": "银行卡交易中的拒付流程，也称为'调单拒付'。不可译为'退单'（退单是 chargeback 的一个环节）。",
+      "forbidden_translations": ["退单", "回扣", "退款"]
+    },
+    {
+      "english": "VAMP",
+      "preferred_cn": "VAMP",
+      "keep_english": true,
+      "category": "operations",
+      "notes": "Visa Acquirer Merchant Platform 的缩写。保持英文大写，不翻译。如需解释，括号注明确切含义。",
+      "forbidden_translations": ["Visa收单平台", "Visa商户平台"]
+    },
+    {
+      "english": "AML/CFT",
+      "preferred_cn": "反洗钱/反恐融资",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "首次出现时使用全称'反洗钱和反恐怖融资(AML/CFT)'。后续可使用'反洗钱/反恐融资'。缩写保留在括号中。",
+      "forbidden_translations": ["反洗钱/反恐怖主义融资"]
+    },
+    {
+      "english": "anti-money laundering",
+      "preferred_cn": "反洗钱",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 AML 极常用。建议首次出现为'反洗钱(AML)'。",
+      "forbidden_translations": ["防止洗钱"]
+    },
+    {
+      "english": "counter financing of terrorism",
+      "preferred_cn": "反恐怖融资",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 CFT。注意是'融资'不是'主义融资'。中国法规惯用'反恐怖融资'。",
+      "forbidden_translations": ["反恐怖主义融资", "反恐融资打击"]
+    },
+    {
+      "english": "sanctions",
+      "preferred_cn": "制裁",
+      "keep_english": false,
+      "category": "compliance",
+      "notes": "不可译为'处罚'或'禁令'。上下文明确时可直接用'制裁'。首次出现可写为'制裁(sanctions)'。",
+      "forbidden_translations": ["处罚", "禁令", "经济制裁"]
+    },
+    {
+      "english": "beneficial owner",
+      "preferred_cn": "受益所有人",
+      "keep_english": true,
+      "category": "kyb",
+      "notes": "中国监管法规正式用语。不可与'实际控制人'混用（两者是不同法律概念）。缩写 BO。",
+      "forbidden_translations": ["实际控制人", "受益者", "最终受益人"]
+    },
+    {
+      "english": "ultimate beneficial owner",
+      "preferred_cn": "最终受益所有人",
+      "keep_english": true,
+      "category": "kyb",
+      "notes": "UBO，比 beneficial owner 更强调穿透至最终自然人。缩写 UBO 极常用。",
+      "forbidden_translations": ["最终受益人", "最终实益拥有人"]
+    },
+    {
+      "english": "KYB",
+      "preferred_cn": "了解你的业务",
+      "keep_english": true,
+      "category": "kyb",
+      "notes": "Know Your Business 的缩写。保持英文缩写，首次出现时括号说明全称。注意与企业端尽调(ECD)的区别。",
+      "forbidden_translations": ["了解你的企业"]
+    },
+    {
+      "english": "KYC",
+      "preferred_cn": "了解你的客户",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "Know Your Customer 的缩写。行业通用缩写，不可翻译为'了解客户'。",
+      "forbidden_translations": ["了解客户"]
+    },
+    {
+      "english": "customer due diligence",
+      "preferred_cn": "客户尽职调查",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 CDD。注意'尽职调查'是固定译法，不可写为'客户审查'。",
+      "forbidden_translations": ["客户审查", "客户调查", "客户尽职审查"]
+    },
+    {
+      "english": "enhanced due diligence",
+      "preferred_cn": "强化尽职调查",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 EDD。与 CDD 对比使用。注意不是'加强'而是'强化'。",
+      "forbidden_translations": ["加强尽职调查", "增强尽职调查"]
+    },
+    {
+      "english": "compliance program",
+      "preferred_cn": "合规制度",
+      "keep_english": false,
+      "category": "compliance",
+      "notes": "不可译为'合规计划'，因为'计划'暗示临时性，而 program 是持续性制度体系。",
+      "forbidden_translations": ["合规计划", "合规方案"]
+    },
+    {
+      "english": "settlement",
+      "preferred_cn": "结算",
+      "keep_english": false,
+      "category": "operations",
+      "notes": "区别于 liquidation（清算）。settlement 指资金结算，liquidation 指资产清算。两个术语不可互换。",
+      "forbidden_translations": ["清算", "结算处理"]
+    },
+    {
+      "english": "clearing",
+      "preferred_cn": "清算",
+      "keep_english": false,
+      "category": "operations",
+      "notes": "支付系统中的清分环节，与 settlement（结算）是两个不同的流程阶段。",
+      "forbidden_translations": ["清分", "结算"]
+    },
+    {
+      "english": "reserve asset",
+      "preferred_cn": "储备资产",
+      "keep_english": false,
+      "category": "regulatory_indicator",
+      "notes": "不可译为'储备金'（reserve fund 才是'储备金'）。reserve asset 强调资产形式，reserve fund 强调资金池。",
+      "forbidden_translations": ["储备金", "准备金"]
+    },
+    {
+      "english": "licensing",
+      "preferred_cn": "持牌",
+      "keep_english": false,
+      "category": "regulatory",
+      "notes": "根据语境选择译法：名词用'牌照'（如 MPI licensing → MPI 牌照），动词用'申请牌照'或'持牌'。",
+      "forbidden_translations": ["许可证", "发牌"]
+    },
+    {
+      "english": "enforcement action",
+      "preferred_cn": "执法行动",
+      "keep_english": true,
+      "category": "regulatory",
+      "notes": "监管执法行动的统称。如果涉及罚款金额>=$1M，在同一段中可译为'处罚决定'。不可弱化为'监管关注'。",
+      "forbidden_translations": ["监管行动", "执法", "处罚"]
+    },
+    {
+      "english": "supervisory expectation",
+      "preferred_cn": "监管预期",
+      "keep_english": false,
+      "category": "regulatory",
+      "notes": "MAS 常用术语。指监管机构对持牌机构的非正式要求（非成文法）。不可译为'监管期望'。",
+      "forbidden_translations": ["监管期望", "监管要求"]
+    },
+    {
+      "english": "source of funds",
+      "preferred_cn": "资金来源",
+      "keep_english": false,
+      "category": "compliance",
+      "notes": "AML 尽调中的核心概念。区别于 source of wealth（财富来源）。",
+      "forbidden_translations": ["基金来源", "款项来源"]
+    },
+    {
+      "english": "source of wealth",
+      "preferred_cn": "财富来源",
+      "keep_english": false,
+      "category": "compliance",
+      "notes": "比 source of funds 范围更广，指客户总体财富的积累方式。",
+      "forbidden_translations": ["资金来源", "资产来源"]
+    },
+    {
+      "english": "transaction monitoring",
+      "preferred_cn": "交易监控",
+      "keep_english": false,
+      "category": "compliance",
+      "notes": "AML 体系中持续监控客户交易的制度。不可译为'交易监测'（monitoring 是持续性，detection 是即时性）。",
+      "forbidden_translations": ["交易监测", "交易监督"]
+    },
+    {
+      "english": "suspicious transaction report",
+      "preferred_cn": "可疑交易报告",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 STR。新加坡/香港体系用语。注意与美国体系的 SAR（可疑活动报告）的区别。",
+      "forbidden_translations": ["可疑交易举报", "异常交易报告"]
+    },
+    {
+      "english": "suspicious activity report",
+      "preferred_cn": "可疑活动报告",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 SAR。美国 FinCEN 体系用语。与 STR 本质相同但名称不同。",
+      "forbidden_translations": ["可疑行为报告", "可疑交易报告"]
+    },
+    {
+      "english": "politically exposed person",
+      "preferred_cn": "政治公众人物",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 PEP。中国监管正式用语，不可译为'政治敏感人物'。",
+      "forbidden_translations": ["政治敏感人物", "政要"]
+    },
+    {
+      "english": "risk-based approach",
+      "preferred_cn": "风险为本方法",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "FATF 推荐的核心方法论。缩写 RBA。中国监管译法为'风险为本方法'，不可写为'基于风险的方法'。",
+      "forbidden_translations": ["基于风险的方法", "风险导向"]
+    },
+    {
+      "english": "enterprise-wide risk assessment",
+      "preferred_cn": "企业级风险评估",
+      "keep_english": true,
+      "category": "compliance",
+      "notes": "缩写 EWRA。新加坡 MAS 要求持牌机构必须定期执行。",
+      "forbidden_translations": ["企业范围风险评估", "全企业风险评估"]
+    },
+    {
+      "english": "money laundering reporting officer",
+      "preferred_cn": "洗钱报告官",
+      "keep_english": true,
+      "category": "role",
+      "notes": "缩写 MLRO。新加坡/香港持牌机构必须指定的合规角色。",
+      "forbidden_translations": ["洗钱举报官"]
+    },
+    {
+      "english": "compliance officer",
+      "preferred_cn": "合规官",
+      "keep_english": false,
+      "category": "role",
+      "notes": "一般性合规管理角色。注意与 MLRO（洗钱报告官，法定角色）的区别。",
+      "forbidden_translations": ["合规官员", "合规人员"]
+    },
+    {
+      "english": "onboarding",
+      "preferred_cn": "准入",
+      "keep_english": false,
+      "category": "operations",
+      "notes": "商户/客户入网流程。不可译为'加载'或'上线'。",
+      "forbidden_translations": ["加载", "上线", "接入"]
+    },
+    {
+      "english": "money mule",
+      "preferred_cn": "钱骡",
+      "keep_english": false,
+      "category": "risk",
+      "notes": "协助洗钱的中间人账户/人员。行业固定译法。",
+      "forbidden_translations": ["洗钱骡子", "资金搬运工"]
+    },
+    {
+      "english": "trade-based money laundering",
+      "preferred_cn": "贸易洗钱",
+      "keep_english": true,
+      "category": "risk",
+      "notes": "缩写 TBML。通过贸易交易实施洗钱的模式。",
+      "forbidden_translations": ["基于贸易的洗钱"]
+    },
+    {
+      "english": "shell company",
+      "preferred_cn": "空壳公司",
+      "keep_english": false,
+      "category": "risk",
+      "notes": "也可写为'壳公司'。指没有实际业务的公司实体。",
+      "forbidden_translations": ["皮包公司"]
+    },
+    {
+      "english": "recordkeeping",
+      "preferred_cn": "记录保存",
+      "keep_english": false,
+      "category": "compliance",
+      "notes": "AML 合规基本义务之一。包含客户身份资料和交易记录的保存。",
+      "forbidden_translations": ["存档", "资料保存"]
+    }
+  ]
+}

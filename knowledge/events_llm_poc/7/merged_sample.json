@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-1835",
+    "title_cn": "RBI 发布非银行机构对外汇款服务运营框架",
+    "title_en": "RBI Issues Operating Framework for Non-Bank Outward Remittance Services — Prior Approval Requirement Removed",
+    "published_at": "2026-05-13T10:00:00+05:30",
+    "collected_at": "2026-06-05T08:00:00+08:00",
+    "extracted_at": "2026-06-05T02:58:41+08:00",
+    "confidence": 0.85,
+    "source_candidate_id": 7,
+    "extraction_method": "hybrid_rule_llm",
+    "baseline_event_id": "RIE-20260605-1835",
+    "llm_changes": [
+      {
+        "field": "impact.business_impact",
+        "v1_value": "",
+        "llm_value": "The RBI circular removes a major regulatory barrier for non-bank fintech entities to enter India's outward remittance market. Non-bank entities can now partner with AD banks without prior RBI approval. Per-transaction limits removed, opening the market for cross-border payment providers."
+      },
+      {
+        "field": "impact.compliance_impact",
+        "v1_value": "",
+        "llm_value": "Non-bank entities offering outward remittance services must ensure AD banks retain full FEMA compliance and KYC responsibility. Remitter funds must never flow into the third-party's Indian account. Platforms must display AD bank name, FX rate with timestamp, full cost breakdown, and grievance contact."
+      },
+      {
+        "field": "impact.china_relevance",
+        "v1_value": "low",
+        "llm_value": "indirect"
+      },
+      {
+        "field": "impact.china_relevance_detail",
+        "v1_value": "",
+        "llm_value": "Chinese cross-border payment firms or their partners could potentially enter India's outward remittance market through AD bank partnerships."
+      },
+      {
+        "field": "action.action_required",
+        "v1_value": false,
+        "llm_value": true
+      },
+      {
+        "field": "action.effective_date",
+        "v1_value": "",
+        "llm_value": "2026-05-13"
+      },
+      {
+        "field": "action.action_owner",
+        "v1_value": "",
+        "llm_value": "product_manager"
+      },
+      {
+        "field": "classification.urgency",
+        "v1_value": "informational",
+        "llm_value": "short_term"
+      },
+      {
+        "field": "classification.confidence",
+        "v1_value": "draft",
+        "llm_value": "confirmed"
+      },
+      {
+        "field": "meta.title_cn",
+        "v1_value": "",
+        "llm_value": "RBI 发布非银行机构对外汇款服务运营框架"
+      },
+      {
+        "field": "action.action_type",
+        "v1_value": [],
+        "llm_value": [
+          "review_license_application",
+          "update_terms_of_service"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "name": "RBI",
+    "source_type": "regulatory_website",
+    "source_url": "https://corporate.cyrilamarchandblogs.com/2026/06/fig-paper-no-58-rbi-issues-operating-framework-for-facilitating-outward-remittance-services-by-non-bank-entities/",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "GLOBAL",
+    "secondary": [],
+    "extraterritorial": false
+  },
+  "classification": {
+    "event_type": "market_structure",
+    "topic": "market_entry",
+    "subcategory": "",
+    "urgency": "short_term",
+    "confidence": "confirmed"
+  },
+  "entities": [
+    {
+      "name": "RBI",
+      "type": "regulator",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "payment_service_provider",
+      "bank"
+    ],
+    "products": [
+      "cross_border_remittance",
+      "e_money"
+    ],
+    "channels": [
+      "bank_transfer",
+      "mobile_wallet"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "market_access_restriction"
+    ],
+    "business_impact": "The RBI circular removes a major regulatory barrier for non-bank fintech entities to enter India's outward remittance market. Non-bank entities can now partner with AD banks without prior RBI approval. Per-transaction limits removed, opening the market for cross-border payment providers.",
+    "compliance_impact": "Non-bank entities offering outward remittance services must ensure AD banks retain full FEMA compliance and KYC responsibility. Remitter funds must never flow into the third-party's Indian account. Platforms must display AD bank name, FX rate with timestamp, full cost breakdown, and grievance contact.",
+    "china_relevance": "indirect",
+    "china_relevance_detail": "Chinese cross-border payment firms or their partners could potentially enter India's outward remittance market through AD bank partnerships."
+  },
+  "action": {
+    "action_required": true,
+    "action_type": [],
+    "action_owner": "product_manager",
+    "effective_date": "2026-05-13",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": 7,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "platform"
+    ]
+  }
+}

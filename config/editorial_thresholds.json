@@ -1,0 +1,32 @@
+{
+    "description": "Editorial Framework v1 评分阈值配置 — 修改后重启 CLI 生效",
+    "default_limit": 10,
+    "min_total_score": 25,
+    "china_relevance_min": 5,
+    "channel_defaults": "全部",
+    "channel_thresholds": {
+        "公众号": {
+            "total": 38,
+            "China Relevance": 7,
+            "Discussion Value": 7
+        },
+        "周报": {
+            "total": 32,
+            "Source Credibility": 7
+        },
+        "知识库": {
+            "total": 25,
+            "Source Credibility": 6
+        },
+        "朋友圈": {
+            "total": 36,
+            "Discussion Value": 8,
+            "Business Impact": 7
+        }
+    },
+    "ignore_rules": {
+        "total_below": 25,
+        "china_relevance_max": 4,
+        "industry_impact_max": 5
+    }
+}

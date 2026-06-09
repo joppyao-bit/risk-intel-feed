@@ -1,0 +1,18 @@
+{
+  "business_impact": "All MSBs and payment processors with Iranian customer exposure must review transaction history. Four specific crypto exchanges (Nobitex, Wallex, Bitpin, Ramzinex) must be added to sanctions screening lists immediately. Secondary sanctions risk for non-US entities dealing with these platforms.",
+  "compliance_impact": "Sanctions screening lists require immediate update for 4 named crypto exchanges and 2 named individuals. Transaction monitoring rules for Iranian crypto exposure need review. Non-US entities with US dollar clearing channels face secondary sanctions risk.",
+  "china_relevance": "indirect",
+  "china_relevance_detail": "Chinese MSB operators with US dollar clearing channels or Iranian remittance corridors need to screen against these sanctioned entities.",
+  "action_required": true,
+  "action_type": [
+    "update_sanctions_screening",
+    "update_transaction_monitoring_rules"
+  ],
+  "action_owner": "compliance_officer",
+  "effective_date": "2026-06-02",
+  "deadline": "",
+  "urgency": "immediate",
+  "confidence": "confirmed",
+  "title_cn": "OFAC 制裁四家伊朗加密货币交易所",
+  "reasoning_notes": "OFAC designations are immediately effective. Business impact centers on sanctions screening. China relevance is indirect because Chinese MSBs with dollar clearing are affected but no Chinese entity is directly targeted."
+}

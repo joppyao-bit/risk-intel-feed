@@ -1,0 +1,18 @@
+{
+  "business_impact": "MSBs and payment processors operating in the US must reassess their AML program design. The shift from check-the-box compliance to effectiveness standard changes examination expectations. Firms using AI or blockchain analytics tools may receive favorable treatment.",
+  "compliance_impact": "AML programs require documented risk assessments aligning with the new effectiveness standard. Compliance officers must be US-based. Review of existing AML program documentation is needed to demonstrate 'establishment' vs 'implementation' under the two-pronged framework. Comment deadline June 9, 2026 is imminent.",
+  "china_relevance": "low",
+  "china_relevance_detail": "",
+  "action_required": true,
+  "action_type": [
+    "conduct_impact_assessment",
+    "update_aml_program"
+  ],
+  "action_owner": "compliance_officer",
+  "effective_date": "",
+  "deadline": "2026-06-09",
+  "urgency": "short_term",
+  "confidence": "proposal",
+  "title_cn": "FinCEN 与银行监管机构提出里程碑式 AML/CFT 改革",
+  "reasoning_notes": "This is an NPRM - not yet final, hence confidence is proposal. The June 9 comment deadline drives short_term urgency. China relevance is low because the rule only applies to US-based compliance officers and US-regulated entities."
+}

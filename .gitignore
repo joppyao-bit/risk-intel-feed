@@ -1,10 +1,54 @@
+# OS
 .DS_Store
-backups/
+Thumbs.db
+
+# Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Cache & temp
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.sqlite-shm
+*.sqlite-wal
+*.db-shm
+*.db-wal
+
+# Editor database (local state)
+editor/editor.db
+
+# Logs
+build.log
 scripts/*.log
-scripts/*.out.log
-scripts/last_runs_pull.*
-scripts/last_summary.*
-.DS_Store
-scripts/last_runs_pull.log
-scripts/publisher.out.log
-scripts/publish_weekly_from_runs.sh
+*.log
+logs/
+
+# Output generated files (not source)
+outputs/
+visual/
+intelligence/outputs/
+translation/outputs/
+validation/logs/
+
+# Large binaries
+*.zip
+*.dmg
+*.mp4
+*.mov
+*.gguf
+*.safetensors
+*.mlmodel
+*.mlx
+*.bin
+node_modules/
+
+# Backups
+backups/
+scripts/disabled/
+*.bak
+*.bak.*
+*.backup.*

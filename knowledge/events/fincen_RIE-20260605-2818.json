@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "event_id": "RIE-20260605-2818",
+    "title_cn": "",
+    "title_en": "Title: FinCEN and Banking Regulators Propose Landmark AML/CFT Reform — Shift from Compliance Theater",
+    "published_at": "2026-06-05",
+    "collected_at": "2026-06-05",
+    "extracted_at": "2026-06-05T02:37:45+08:00",
+    "confidence": 0.5,
+    "source_candidate_id": null
+  },
+  "source": {
+    "name": "FinCEN",
+    "source_type": "regulatory_website",
+    "source_url": "",
+    "reference_number": ""
+  },
+  "jurisdiction": {
+    "primary": "US",
+    "secondary": [],
+    "extraterritorial": true
+  },
+  "classification": {
+    "event_type": "regulatory_signal",
+    "topic": "payment_services_licensing",
+    "subcategory": "",
+    "urgency": "short_term",
+    "confidence": "draft"
+  },
+  "entities": [
+    {
+      "name": "FinCEN",
+      "type": "regulator",
+      "role": "publisher"
+    }
+  ],
+  "affected_parties": {
+    "directly_affected": [
+      "money_services_business",
+      "bank",
+      "payment_service_provider"
+    ],
+    "products": [
+      "cross_border_remittance",
+      "virtual_asset"
+    ],
+    "channels": [
+      "bank_transfer",
+      "crypto_exchange_platform"
+    ]
+  },
+  "impact": {
+    "risk_type": [
+      "compliance_cost_increase",
+      "licensing_restriction"
+    ],
+    "business_impact": "",
+    "compliance_impact": "",
+    "china_relevance": "low",
+    "china_relevance_detail": ""
+  },
+  "action": {
+    "action_required": true,
+    "action_type": [
+      "update_aml_program",
+      "update_kyc_cdd_policy"
+    ],
+    "action_owner": "compliance_officer",
+    "effective_date": "",
+    "deadline": ""
+  },
+  "references": {
+    "candidate_id": null,
+    "agent_json_path": "",
+    "related_event_ids": [],
+    "editorial_score": null,
+    "glossary_terms_matched": [
+      "notice"
+    ]
+  }
+}

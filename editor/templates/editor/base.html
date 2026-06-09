@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Editor{% endblock %} — Risk Intel Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    .glass { background: rgba(15, 23, 42, .55); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, .18); }
+    .soft-border { border: 1px solid rgba(148, 163, 184, .16); }
+    .muted { color: rgba(226, 232, 240, .78); }
+    .chip { border: 1px solid rgba(148, 163, 184, .22); background: rgba(2, 6, 23, .35); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 500; transition: all 0.15s; }
+    .btn-primary { background: rgba(56, 189, 248, 0.85); color: #0f172a; }
+    .btn-primary:hover { background: rgba(56, 189, 248, 1); }
+    .btn-secondary { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.16); }
+    .btn-secondary:hover { background: rgba(30, 41, 59, 1); }
+    .btn-danger { background: rgba(239, 68, 68, 0.7); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.9); }
+    .btn-success { background: rgba(34, 197, 94, 0.7); }
+    .btn-success:hover { background: rgba(34, 197, 94, 0.9); }
+    .btn-warning { background: rgba(234, 179, 8, 0.7); }
+    .btn-warning:hover { background: rgba(234, 179, 8, 0.9); }
+    textarea, input[type="text"], input[type="url"], select { background: rgba(2, 6, 23, .5); border: 1px solid rgba(148, 163, 184, .22); border-radius: 0.75rem; padding: 0.5rem 0.75rem; color: #e2e8f0; width: 100%; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: rgba(56, 189, 248, .5); }
+    .flash-msg { padding: 0.5rem 1rem; border-radius: 0.75rem; margin-bottom: 0.75rem; font-size: 0.875rem; }
+    .flash-success { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .flash-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .flash-warning { background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.3); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <nav class="border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="{{ url_for('dashboard') }}" class="text-lg font-semibold tracking-tight">✎ Risk Intel Editor</a>
+        <a href="{{ url_for('candidate_list') }}" class="text-xs muted hover:text-slate-100 transition">Candidates</a>
+        <a href="{{ url_for('candidate_new') }}" class="text-xs muted hover:text-slate-100 transition">+ New</a>
+        <a href="{{ url_for('import_list') }}" class="text-xs muted hover:text-slate-100 transition">Import</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/" target="_blank" class="text-xs muted hover:text-sky-400 transition">View Site →</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash-msg flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
