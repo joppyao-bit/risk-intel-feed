@@ -630,6 +630,152 @@ def cmd_plan(args):
 
 
 # ============================================================
+# EXPLAIN command
+# ============================================================
+def cmd_explain(args):
+    """Natural language explanation of disk usage and cleanup advice."""
+    print_header("Explain - Disk Usage Analysis")
+    vol_info = get_data_volume_info()
+    avail_gb = vol_info["avail"] / (1024**3) if vol_info["avail"] > 0 else 0
+    used_gb = vol_info["used"] / (1024**3) if vol_info["used"] > 0 else 0
+
+    print(f"\n  {C.BOLD}Current State:{C.RESET}")
+    print(f"    Disk: {used_gb:.1f} GB used, {avail_gb:.1f} GB free ({vol_info['capacity']})")
+    if avail_gb < 20:
+        print(f"    {C.RED}\u26a0 LOW SPACE WARNING: less than 20 GB free{C.RESET}")
+    elif avail_gb < 50:
+        print(f"    {C.YELLOW}\u26a0 Moderate pressure: consider cleanup{C.RESET}")
+    else:
+        print(f"    {C.GREEN}\u2713 Healthy: sufficient free space{C.RESET}")
+
+    print(f"\n  {C.BOLD}Major Disk Consumers:{C.RESET}")
+
+    explanations = [
+        ("~/.omlx (MLX local inference)", "~61 GB",
+         "Local ML models + inference KV cache. Models (14GB) are needed for oMLX service. "
+         "Cache (55GB) speeds up repeated inference but CAN be rebuilt if deleted. "
+         "Caution: clearing cache degrades performance until rebuilt.",
+         "Yellow"),
+        ("~/projects/sf6-fightstyle-lab", "~16 GB",
+         "Active project. Output videos, source recordings, git history. "
+         "Do NOT delete source data. Old _trash_staging was cleared (22GB freed on 2026-06-09).",
+         "Red (active project)"),
+        ("~/Library/Caches", "~3.3 GB",
+         "System/app caches: pip, Homebrew, VSCode updates, Playwright browsers. "
+         "Safe to clear selectively. Will be re-downloaded when needed.",
+         "Green"),
+        ("~/Downloads", "~3.6 GB",
+         "Old DMGs (Chrome, VSCode, Termius, Godot), training videos. "
+         "DMGs older than 30 days are safe to delete.",
+         "Green/Yellow"),
+        ("~/.npm/_cacache", "was 2.2 GB (cleared 2026-06-09)",
+         "npm package cache. Rebuilds on next install. Always safe to clear.",
+         "Green"),
+        ("Docker.raw", "2 GB actual (228 GB logical - SPARSE!)",
+         "APFS sparse file. DO NOT judge by ls -l size. Actual disk usage is ~2GB. "
+         "If Docker is not needed, entire com.docker.docker container could be removed, "
+         "but this requires deliberate decision.",
+         "Red"),
+        ("~/.openclaw", "~2.2 GB",
+         "OpenClaw runtime: agents, browser profile, workspace, sessions. "
+         "NEVER delete. Contains agent state, skills, and configuration.",
+         "Red"),
+        ("~/.claude", "~358 MB",
+         "Claude CLI config and session logs. NEVER delete.",
+         "Red"),
+    ]
+
+    for name, size, explanation, risk in explanations:
+        color = C.GREEN if "Green" in risk else (C.YELLOW if "Yellow" in risk else C.RED)
+        print(f"\n    {C.BOLD}{name}{C.RESET} ({size})")
+        print(f"      {explanation}")
+        print(f"      Risk: {color}{risk}{C.RESET}")
+
+    print(f"\n  {C.BOLD}Key Lessons (from 2026-06 incidents):{C.RESET}")
+    print(f"    1. Docker.raw logical size \u2260 disk usage (sparse file)")
+    print(f"    2. df -h / reports system snapshot, NOT user data volume")
+    print(f"    3. oMLX cache grows ~2GB/day with active inference")
+    print(f"    4. Never kill openclaw/claude/clash/mihomo/sing-box")
+    print(f"    5. Always use /System/Volumes/Data for real disk stats")
+    print()
+
+
+# ============================================================
+# GROWTH command
+# ============================================================
+def cmd_growth(args):
+    """Show recent disk growth (last 30 days) - fast mode."""
+    print_header("Growth - Recent 30-Day Disk Changes")
+    print(f"\n  {C.DIM}Scanning files modified in last 30 days (>10MB only for speed)...{C.RESET}\n")
+
+    # Find large files modified in last 30 days, group by top-level dir
+    rc, out, _ = run_cmd(
+        ["find", str(HOME), "-maxdepth", "4", "-type", "f",
+         "-mtime", "-30", "-size", "+10M", "-exec", "stat", "-f", "%z %N", "{}" , ";"],
+        timeout=90
+    )
+
+    if rc != 0 and not out:
+        print(f"  {C.RED}Scan failed or timed out{C.RESET}")
+        return
+
+    # Group by top 2 directory levels under HOME
+    dir_totals = {}
+    file_list = []
+    home_str = str(HOME)
+    for line in out.split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(" ", 1)
+        if len(parts) != 2:
+            continue
+        try:
+            size = int(parts[0])
+            fpath = parts[1]
+        except ValueError:
+            continue
+
+        # Get relative path and group
+        if fpath.startswith(home_str):
+            rel = fpath[len(home_str)+1:]
+            segments = rel.split("/")
+            if len(segments) >= 2:
+                group = segments[0] + "/" + segments[1]
+            else:
+                group = segments[0]
+        else:
+            group = fpath
+
+        dir_totals[group] = dir_totals.get(group, 0) + size
+        file_list.append((size, fpath))
+
+    # Print top directories by growth
+    print(f"  {C.BOLD}Top 20 Directories by Recent Growth (30d, files >10MB):{C.RESET}")
+    sorted_dirs = sorted(dir_totals.items(), key=lambda x: x[1], reverse=True)
+    for dirname, total in sorted_dirs[:20]:
+        print(f"    {human_size(total):>10s}  ~/{dirname}")
+
+    # Print top files
+    print(f"\n  {C.BOLD}Top 15 Recently Modified Large Files:{C.RESET}")
+    file_list.sort(key=lambda x: x[0], reverse=True)
+    for size, fpath in file_list[:15]:
+        # Shorten path for display
+        if fpath.startswith(home_str):
+            display = "~/" + fpath[len(home_str)+1:]
+        else:
+            display = fpath
+        if len(display) > 80:
+            display = display[:40] + "..." + display[-37:]
+        print(f"    {human_size(size):>10s}  {display}")
+
+    total_growth = sum(dir_totals.values())
+    print(f"\n  {C.BOLD}Total recent growth (files >10MB, 30d): {human_size(total_growth)}{C.RESET}")
+    print(f"  {C.DIM}Note: This undercounts small files for speed. Actual growth may be higher.{C.RESET}")
+    print()
+
+
+# ============================================================
 # CLEAN command
 # ============================================================
 def cmd_clean(args):
@@ -688,6 +834,8 @@ Commands:
   doctor      System health check (read-only)
   scan        Disk usage scan (read-only)
   plan        Generate cleanup plan (Green/Yellow/Red)
+  explain     Natural language explanation of disk usage
+  growth      Recent 30-day disk growth analysis
   clean       Cleanup simulation (--dry-run only)
 
 Safety: This tool NEVER deletes protected paths or kills critical processes.
@@ -703,6 +851,12 @@ Safety: This tool NEVER deletes protected paths or kills critical processes.
 
     # plan
     subparsers.add_parser("plan", help="Generate cleanup plan")
+
+    # explain
+    subparsers.add_parser("explain", help="Natural language disk explanation")
+
+    # growth
+    subparsers.add_parser("growth", help="Recent 30-day growth analysis")
 
     # clean
     clean_parser = subparsers.add_parser("clean", help="Run cleanup (dry-run only)")
@@ -724,6 +878,8 @@ Safety: This tool NEVER deletes protected paths or kills critical processes.
         "doctor": cmd_doctor,
         "scan": cmd_scan,
         "plan": cmd_plan,
+        "explain": cmd_explain,
+        "growth": cmd_growth,
         "clean": cmd_clean,
     }
 

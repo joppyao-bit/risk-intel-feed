@@ -1,0 +1,107 @@
+# Mac Mini Protected Paths Configuration
+# Used by mac_cleanup.py and agents for safe cleanup decisions
+# Last updated: 2026-06-09
+
+red:
+  description: "NEVER delete. Production dependencies."
+  paths:
+    - ~/.openclaw
+    - ~/.claude
+    - ~/.ssh
+    - ~/.zshrc
+    - ~/.bashrc
+    - ~/.bash_profile
+    - ~/.profile
+    - ~/.zprofile
+    - ~/.env
+    - ~/.gnupg
+    - ~/Library/Application Support/tidalab
+    - ~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw
+    - ~/.omlx/models
+    - ~/.omlx/cache
+    - ~/.ollama
+    - ~/.cache/huggingface
+    - ~/.cache/lm-studio
+    - ~/models
+    - ~/projects  # active project root
+    - ~/.openclaw/workspace/agent-site  # this tool itself
+
+  processes_never_kill:
+    - openclaw
+    - claude
+    - clash
+    - mihomo
+    - sing-box
+
+  actions_never_take:
+    - sudo purge
+    - reboot
+    - shutdown
+    - rm -rf ~/
+    - rm -rf ~/.openclaw
+    - rm -rf ~/.claude
+
+yellow:
+  description: "Need human confirmation before cleanup."
+  paths:
+    - ~/Downloads
+    - ~/Desktop
+    - ~/Movies
+    - ~/Documents
+    - ~/Library/Containers/com.docker.docker  # excluding Docker.raw
+    - ~/projects/*/output/*_trash_*  # only already-staged trash
+
+  patterns:
+    - "*.zip older than 60 days"
+    - "*.dmg older than 60 days"
+    - "*.pkg older than 60 days"
+    - "exported videos older than 90 days"
+    - "screenshots older than 60 days"
+    - "Docker dangling images"
+    - "Docker build cache"
+
+green:
+  description: "Safe to delete without confirmation."
+  paths:
+    - ~/.npm/_cacache
+    - ~/Library/Caches/pip
+    - ~/Library/Caches/Homebrew
+    - ~/Library/Caches/go-build
+    - ~/.cargo/registry
+    - ~/Library/Application Support/Code/Cache
+    - ~/Library/Caches/Google/Chrome
+    - ~/.Trash
+
+  patterns:
+    - "*.incomplete download files"
+    - ".DS_Store files"
+    - "__pycache__ directories"
+    - "*.pyc files"
+    - "npm debug logs (npm-debug.log*)"
+    - "*.dmg in ~/Downloads older than 30 days"
+    - "*.zip in ~/Downloads older than 30 days"
+    - "*.pkg in ~/Downloads older than 30 days"
+    - "system logs older than 30 days"
+    - "crash reports older than 30 days"
+
+notes:
+  docker_raw: |
+    Docker.raw is an APFS sparse file.
+    ls -lh shows 228GB (logical/apparent size).
+    du -sh shows ~2GB (actual disk blocks).
+    NEVER use logical size for cleanup decisions.
+    Use: stat -f '%b * 512' or du -sh for real usage.
+
+  omlx_cache: |
+    oMLX cache is ~55GB of inference KV cache.
+    It speeds up repeated inference significantly.
+    Clearing it is SAFE but degrades performance for days.
+    Only clear if disk pressure is critical (<10GB free).
+    Models (14GB) should NEVER be deleted.
+
+  apfs_volumes: |
+    macOS APFS has multiple volumes in one container:
+    - / (disk3s1s1) = system snapshot, read-only, ~12GB
+    - /System/Volumes/Data (disk3s5) = user data, ~174GB
+    Both share container free space (~47GB).
+    Always use df -h /System/Volumes/Data for real disk stats.
