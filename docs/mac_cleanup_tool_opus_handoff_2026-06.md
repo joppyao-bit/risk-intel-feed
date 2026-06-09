@@ -168,3 +168,102 @@ python3 scripts/mac_cleanup.py clean --dry-run
 # 真实清理（当前被阻止）
 python3 scripts/mac_cleanup.py clean --apply
 ```
+
+
+---
+
+## 8. Accuracy Fix (2026-06-09)
+
+### 问题复核
+
+两个重大疑点已确认并修复：
+
+#### 疑点 1: Docker.raw 228GB
+
+**结论：虚假占用，sparse file。**
+
+| 指标 | 值 |
+|------|------|
+| `ls -lh` (逻辑大小) | 228 GB |
+| `du -sh` (实际磁盘) | **2.0 GB** |
+| `stat st_blocks * 512` | 2,155,085,824 B (≈2.0 GB) |
+| 类型 | APFS sparse file |
+| Docker daemon | 未运行 |
+
+**原因：** macOS APFS 的 Docker.raw 是 sparse file。`os.path.getsize()` 和 `ls -l` 返回逻辑大小（文件最大可能用到的空间），但实际分配的磁盘块只有 2GB。原代码使用 `stat().st_size` 导致误报 228GB "可释放"空间。
+
+#### 疑点 2: 磁盘统计不一致
+
+**结论：`df -h /` 报告的是 system snapshot volume，不是用户数据。**
+
+| 卷 | Device | Used | Avail | Capacity |
+|----|--------|------|-------|----------|
+| / (system snapshot) | disk3s1s1 | 11Gi | 44Gi | 21% |
+| /System/Volumes/Data | disk3s5 | **162Gi** | 44Gi | **79%** |
+
+macOS APFS 架构：
+- `/` 是 sealed read-only system snapshot（仅含系统文件 ~12GB）
+- `/System/Volumes/Data` 是用户数据卷（174.4 GB consumed）
+- 两者共享同一个 APFS container，free space = **47.2 GB**（container级别）
+- `df` 对两者都报 "44Gi available"（因为 free space 是共享的）
+
+原代码使用 `df -h /` 得到 "21% used" 是正确的——但只针对系统卷。
+**用户关心的磁盘压力应该看 Data volume: 79% used, 44Gi free。**
+
+### 修复内容
+
+1. **`get_data_volume_info()`** — 新增函数，优先使用 `/System/Volumes/Data` 的统计
+2. **`file_disk_usage()` / `file_logical_size()` / `is_sparse_file()`** — 新增 sparse file 检测工具
+3. **doctor 命令** — 磁盘空间现在报告 Data volume (79% used, 44GB free)
+4. **scan 命令** — 磁盘概览显示 Data volume + container summary
+5. **scan 大文件列表** — 按实际磁盘占用排序，sparse file 显示 `disk / logical (sparse)`
+6. **scan Docker 部分** — 明确显示 Docker.raw 的 logical vs disk usage
+7. **Red 项** — Docker.raw 加入保护列表，仅展示 disk usage (2GB) 不列入可释放空间
+
+### 修复后结果
+
+| 指标 | 修复前 | 修复后 |
+|------|--------|--------|
+| 磁盘剩余 | "44Gi available, 21% used" | "44.0 GB free, 162.4 GB used, 79% capacity" |
+| Docker.raw 显示 | 228.3 GB (误导) | "disk: 2.0 GB, logical: 228.3 GB - SPARSE" |
+| Green 可释放 | 3.8 GB | 3.8 GB (不变，原本不含 Docker.raw) |
+| 大文件排序 | 按逻辑大小 | 按实际磁盘占用 |
+
+### 验证通过
+
+```
+✅ py_compile — 通过
+✅ doctor — 正确报告 Data volume (79%, 44GB free)
+✅ scan — Docker.raw 正确显示 2GB disk / 228GB logical (sparse)
+✅ plan — Docker.raw 在 Red 区域，不计入可释放
+✅ clean --dry-run — Green 3.8GB 未受影响
+```
+
+---
+
+## 9. 修正后结论
+
+| 项目 | 值 |
+|------|------|
+| APFS Container 总量 | 245.1 GB (228 GiB) |
+| 当前真实可用磁盘 | **47.2 GB** (container free, df 报 44 GiB) |
+| Data volume 已用 | 174.4 GB (79%) |
+| Docker.raw 真实占用 | **2.0 GB** (非 228GB) |
+| Green 可安全释放 | **3.8 GB** |
+| Yellow 需确认释放 | ~62.4 MB |
+| 磁盘压力评估 | 中等 (79% used, 47GB free) |
+
+### 是否建议继续实现 clean --apply
+
+**建议暂缓。** 理由：
+
+1. 当前 44GB 可用空间在 Mac mini 生产环境中尚可接受
+2. Green 项 3.8GB 释放量相对温和，不紧急
+3. 更大的回收潜力在 oMLX cache (55GB) 和 sf6 project trash staging，但这些需要人工判断
+4. Docker.raw 虽然逻辑 228GB 但实际只占 2GB，不是磁盘压力源
+5. 在当前磁盘压力不严重的情况下，保持只读诊断模式更安全
+
+**如果需要开放 clean --apply 的触发条件建议：**
+- 可用空间降至 20GB 以下
+- 或用户明确需要批量清理
+- 前提是实现交互式确认 + Trash-first + 操作日志（见第 7 节）

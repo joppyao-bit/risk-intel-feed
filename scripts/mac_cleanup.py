@@ -96,7 +96,7 @@ def run_cmd(cmd: list, timeout: int = 30) -> tuple:
 
 
 def dir_size(path: Path) -> int:
-    """Get total size of a directory."""
+    """Get total size of a directory (logical/apparent size)."""
     total = 0
     try:
         for entry in path.rglob("*"):
@@ -108,6 +108,60 @@ def dir_size(path: Path) -> int:
     except (OSError, PermissionError):
         pass
     return total
+
+
+def file_disk_usage(path: Path) -> int:
+    """Get actual disk usage of a file (handles sparse files correctly).
+    Uses st_blocks * 512 which reflects real disk blocks allocated."""
+    try:
+        st = path.stat()
+        return st.st_blocks * 512
+    except (OSError, AttributeError):
+        return 0
+
+
+def file_logical_size(path: Path) -> int:
+    """Get logical (apparent) size of a file."""
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
+
+
+def is_sparse_file(path: Path) -> bool:
+    """Check if a file is sparse (disk usage much less than logical size)."""
+    try:
+        st = path.stat()
+        disk = st.st_blocks * 512
+        logical = st.st_size
+        # Consider sparse if disk usage is less than 80% of logical size
+        return logical > 0 and disk < (logical * 0.8)
+    except (OSError, AttributeError):
+        return False
+
+
+def get_data_volume_info() -> dict:
+    """Get disk info for the Data volume (where user files live).
+    On macOS APFS, / is the read-only system snapshot;
+    /System/Volumes/Data is where actual user data resides.
+    Both share the same APFS container free space."""
+    info = {"total": 0, "used": 0, "avail": 0, "capacity": "?", "source": "?"}
+    # Try /System/Volumes/Data first (actual user data volume)
+    rc, out, _ = run_cmd(["df", "-k", "/System/Volumes/Data"])
+    if rc == 0:
+        lines = out.split("\n")
+        if len(lines) >= 2:
+            parts = lines[1].split()
+            if len(parts) >= 5:
+                try:
+                    info["total"] = int(parts[1]) * 1024
+                    info["used"] = int(parts[2]) * 1024
+                    info["avail"] = int(parts[3]) * 1024
+                    info["capacity"] = parts[4]
+                    info["source"] = "/System/Volumes/Data"
+                except (ValueError, IndexError):
+                    pass
+    return info
 
 
 def print_header(title: str):
@@ -163,17 +217,27 @@ def cmd_doctor(args):
     rc, out, _ = run_cmd(["docker", "info"], timeout=10)
     print_check("Docker", rc == 0, "running" if rc == 0 else "not running or not installed")
 
-    # 7. Disk free space
-    rc, out, _ = run_cmd(["df", "-h", "/"])
-    if rc == 0:
-        lines = out.split("\n")
-        if len(lines) >= 2:
-            parts = lines[1].split()
-            avail = parts[3] if len(parts) > 3 else "?"
-            cap = parts[4] if len(parts) > 4 else "?"
-            print_check("Disk space", True, f"{avail} available, {cap} used")
+    # 7. Disk free space (use Data volume, not system snapshot)
+    vol_info = get_data_volume_info()
+    if vol_info["avail"] > 0:
+        avail_str = human_size(vol_info["avail"])
+        used_str = human_size(vol_info["used"])
+        cap = vol_info["capacity"]
+        is_low = vol_info["avail"] < 20 * 1024 * 1024 * 1024  # < 20GB warning
+        print_check("Disk space (Data volume)", not is_low,
+                    f"{avail_str} free, {used_str} used, {cap} capacity")
     else:
-        print_check("Disk space", False, "unable to check")
+        # Fallback to /
+        rc, out, _ = run_cmd(["df", "-h", "/"])
+        if rc == 0:
+            lines = out.split("\n")
+            if len(lines) >= 2:
+                parts = lines[1].split()
+                avail = parts[3] if len(parts) > 3 else "?"
+                cap = parts[4] if len(parts) > 4 else "?"
+                print_check("Disk space", True, f"{avail} available, {cap} used (system vol)")
+        else:
+            print_check("Disk space", False, "unable to check")
 
     # 8. Swap / memory pressure
     rc, out, _ = run_cmd(["sysctl", "vm.swapusage"])
@@ -224,12 +288,21 @@ def cmd_scan(args):
     """Disk usage scan - read-only."""
     print_header("Disk Scan - Usage Overview")
 
-    # Disk overview
-    print(f"\n  {C.BOLD}Disk Overview:{C.RESET}")
-    rc, out, _ = run_cmd(["df", "-h", "/"])
+    # Disk overview (show both system and data volumes for clarity)
+    print(f"\n  {C.BOLD}Disk Overview (APFS Container):{C.RESET}")
+    print(f"    {C.DIM}Note: macOS APFS uses a shared container. '/' is read-only system snapshot.{C.RESET}")
+    print(f"    {C.DIM}User data lives on /System/Volumes/Data. Free space is shared.{C.RESET}")
+    rc, out, _ = run_cmd(["df", "-h", "/System/Volumes/Data"])
     if rc == 0:
         for line in out.split("\n"):
             print(f"    {line}")
+    # Also show container-level info
+    vol_info = get_data_volume_info()
+    if vol_info["avail"] > 0:
+        print(f"\n    {C.BOLD}Container Summary:{C.RESET}")
+        print(f"      Total: {human_size(vol_info['total'])}")
+        print(f"      Used (Data vol): {human_size(vol_info['used'])} ({vol_info['capacity']})")
+        print(f"      Free (shared): {C.GREEN}{human_size(vol_info['avail'])}{C.RESET}")
 
     # Top 20 largest directories
     print(f"\n  {C.BOLD}Top 20 Largest Directories (~/, depth 3):{C.RESET}")
@@ -261,8 +334,9 @@ def cmd_scan(args):
     else:
         print(f"    {C.RED}Unable to scan (timeout or permission error){C.RESET}")
 
-    # Top 20 largest files
-    print(f"\n  {C.BOLD}Top 20 Largest Files (~/):{C.RESET}")
+    # Top 20 largest files (with sparse file detection)
+    print(f"\n  {C.BOLD}Top 20 Largest Files (~/) [disk usage]:{C.RESET}")
+    print(f"    {C.DIM}Sparse files show: disk_usage / logical_size{C.RESET}")
     rc, out, _ = run_cmd(
         ["find", str(HOME), "-type", "f", "-size", "+100M"],
         timeout=120
@@ -273,13 +347,19 @@ def cmd_scan(args):
             fpath = fpath.strip()
             if fpath:
                 try:
-                    sz = os.path.getsize(fpath)
-                    files_with_size.append((sz, fpath))
+                    p = Path(fpath)
+                    logical = p.stat().st_size
+                    disk = p.stat().st_blocks * 512
+                    files_with_size.append((disk, logical, fpath))
                 except OSError:
                     pass
+        # Sort by disk usage (actual blocks), not logical size
         files_with_size.sort(key=lambda x: x[0], reverse=True)
-        for sz, fpath in files_with_size[:20]:
-            print(f"    {human_size(sz):>10s}  {fpath}")
+        for disk, logical, fpath in files_with_size[:20]:
+            if disk < logical * 0.8:  # sparse file
+                print(f"    {C.YELLOW}{human_size(disk):>10s}{C.RESET} / {human_size(logical)} (sparse)  {fpath}")
+            else:
+                print(f"    {human_size(disk):>10s}  {fpath}")
     else:
         print(f"    {C.DIM}No files > 100MB found or scan timed out{C.RESET}")
 
@@ -290,7 +370,17 @@ def cmd_scan(args):
         for line in out.split("\n"):
             print(f"    {line}")
     else:
-        print(f"    {C.DIM}Docker not available{C.RESET}")
+        print(f"    {C.DIM}Docker not available (daemon not running){C.RESET}")
+    # Docker.raw sparse file info
+    docker_raw = HOME / "Library" / "Containers" / "com.docker.docker" / "Data" / "vms" / "0" / "data" / "Docker.raw"
+    if docker_raw.exists():
+        logical = file_logical_size(docker_raw)
+        disk = file_disk_usage(docker_raw)
+        print(f"    {C.YELLOW}Docker.raw:{C.RESET}")
+        print(f"      Logical size: {human_size(logical)} (APFS sparse, NOT real usage)")
+        print(f"      Disk usage:   {C.BOLD}{human_size(disk)}{C.RESET} (actual blocks on disk)")
+        if is_sparse_file(docker_raw):
+            print(f"      {C.DIM}This is a sparse file. Logical size ≠ disk usage.{C.RESET}")
 
     # Cache sizes
     print(f"\n  {C.BOLD}Cache Sizes:{C.RESET}")
@@ -473,6 +563,18 @@ def get_red_items() -> list:
             else:
                 sz = dir_size(rpath)
             items.append((name, rpath, sz))
+
+    # Docker.raw - display with actual disk usage, NOT logical size
+    docker_raw = HOME / "Library" / "Containers" / "com.docker.docker" / "Data" / "vms" / "0" / "data" / "Docker.raw"
+    if docker_raw.exists():
+        logical = file_logical_size(docker_raw)
+        disk = file_disk_usage(docker_raw)
+        # Use disk usage as the "size" to avoid misleading totals
+        items.append(
+            (f"Docker.raw (disk: {human_size(disk)}, logical: {human_size(logical)} - SPARSE)",
+             docker_raw, disk)
+        )
+
     return items
 
 
