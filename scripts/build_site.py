@@ -177,33 +177,33 @@ def build_posts_index(posts: list[dict], dry_run: bool) -> bool:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>历史归档 · 信号前哨 Risk Intel</title>
+  <title>历史归档 · 信号前哨 Signal Outpost</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {{ background-color: #FAF9F6; color: #111827; -webkit-font-smoothing: antialiased; }}
-    .card-surface {{ background: #FFFFFF; border: 1px solid #E7E5E0; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03); }}
-    .card-surface:hover {{ border-color: #065F46; box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05); }}
+    body {{ background-color: #F7F8FA; color: #0F172A; -webkit-font-smoothing: antialiased; }}
+    .card-surface {{ background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }}
+    .card-surface:hover {{ border-color: #0F2942; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }}
   </style>
 </head>
 <body class="min-h-screen font-sans">
-  <header class="sticky top-0 z-30 border-b border-stone-200 bg-[#FAF9F6]/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-[#F7F8FA]/90 backdrop-blur-md">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="../index.html" class="inline-flex items-center gap-2 text-sm font-medium text-emerald-800 hover:text-emerald-950">
+      <a href="../index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0F2942] hover:text-slate-900">
         <span>←</span>
-        <span>返回风控社区首页</span>
+        <span>返回信号前哨 · 风控社区</span>
       </a>
-      <span class="text-xs text-gray-500">信号前哨 · 历史研判归档</span>
+      <span class="text-xs text-slate-500">信号前哨 Signal Outpost · 历史研判归档</span>
     </div>
   </header>
 
   <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
     <div class="mb-6">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900">历史研判归档</h1>
-      <p class="mt-1 text-sm text-gray-500">按时间倒序收录历期跨境支付、稳定币与合规风控研判原文。</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">历史研判归档</h1>
+      <p class="mt-1 text-sm text-slate-500">信号前哨（Signal Outpost）历期跨境支付、稳定币与合规风控研判原文。</p>
     </div>
 
     <div id="posts" class="space-y-3">
-      <div class="text-sm text-gray-500">正在加载归档列表...</div>
+      <div class="text-sm text-slate-500">正在加载归档列表...</div>
     </div>
   </main>
 
@@ -215,7 +215,7 @@ def build_posts_index(posts: list[dict], dry_run: bool) -> bool:
       const container = document.getElementById('posts');
 
       if (POSTS.length === 0) {{
-        container.innerHTML = '<div class="text-sm text-gray-500">暂无归档文章。</div>';
+        container.innerHTML = '<div class="text-sm text-slate-500">暂无归档文章。</div>';
         return;
       }}
 
@@ -224,10 +224,10 @@ def build_posts_index(posts: list[dict], dry_run: bool) -> bool:
         html += `
           <a href="${{post.file}}" class="block card-surface rounded-2xl p-5 transition-all">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">${{post.topic}}</span>
-              <span class="text-xs text-gray-400">${{post.date}}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-[#0F2942] border border-slate-200">${{post.topic}}</span>
+              <span class="text-xs text-slate-400">${{post.date}}</span>
             </div>
-            <div class="mt-2.5 text-base font-semibold text-gray-900 hover:text-emerald-800">${{post.title}} →</div>
+            <div class="mt-2.5 text-base font-semibold text-slate-900 hover:text-[#0F2942]">${{post.title}} →</div>
           </a>
         `;
       }}
