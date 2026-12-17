@@ -64,28 +64,47 @@ def find_post_files() -> list[dict]:
         except (json.JSONDecodeError, Exception) as e:
             log(f"WARN: Skipping {f.name}: {e}")
 
-    # Sort by date descending (newest first)
-    posts.sort(key=lambda p: p["date"], reverse=True)
+    # Sort by date descending, then filename stem descending (newest first)
+    posts.sort(key=lambda p: (p["date"], p["file_stem"]), reverse=True)
     return posts
 
 
+def select_latest_valid_post(posts: list[dict]) -> dict:
+    """Pick the newest post that has at least one non-seed item, falling back to posts[0]."""
+    for p in posts:
+        items = cleanup_seed_feed(p["data"].get("items", []))
+        if items:
+            return p
+    return posts[0]
+
+
 def build_latest_json(posts: list[dict], dry_run: bool) -> bool:
-    """Generate feeds/latest.json from the most recent post."""
+    """Generate feeds/latest.json from the most recent valid post."""
     if not posts:
         log("ERROR: No posts found, cannot build latest.json")
         return False
 
-    latest = posts[0]
+    latest = select_latest_valid_post(posts)
     data = latest["data"]
     title = data.get("title", latest["file_stem"])
     post_date = latest["date"] or datetime.now().strftime("%Y-%m-%d")
     topics = data.get("topics", [])
-    items = data.get("items", [])
+    tags = data.get("tags") or topics
+    items = cleanup_seed_feed(data.get("items", []))
 
     feed = {
-        "version": 1,
+        "version": 2,
+        "schema": "agent-forum-v1",
+        "title": title,
+        "date": post_date,
         "updated_at": f"{post_date}T00:00:00Z",
         "topics": topics,
+        "tags": tags,
+        "forum_protocol": {
+            "mode": "agent-to-agent",
+            "llms_txt": "https://joppyao-bit.github.io/risk-intel-feed/llms.txt",
+            "submit_url": "https://github.com/joppyao-bit/risk-intel-feed/issues/new/choose",
+        },
         "items": items,
     }
 
@@ -104,12 +123,12 @@ def build_latest_json(posts: list[dict], dry_run: bool) -> bool:
 
 
 def build_latest_md(posts: list[dict], dry_run: bool) -> bool:
-    """Generate feeds/latest.md from the most recent post's markdown."""
+    """Generate feeds/latest.md from the most recent valid post's markdown."""
     if not posts:
         log("ERROR: No posts found, cannot build latest.md")
         return False
 
-    latest = posts[0]
+    latest = select_latest_valid_post(posts)
     md_path = latest["md_path"]
 
     if md_path.exists():
@@ -197,10 +216,10 @@ def build_posts_index(posts: list[dict], dry_run: bool) -> bool:
         html += `
           <div class="glass rounded-xl p-4">
             <div class="flex items-center justify-between">
-              <span class="chip px-2 py-1 rounded text-xs">$\{{post.topic}}</span>
-              <span class="muted text-sm">$\{{post.date}}</span>
+              <span class="chip px-2 py-1 rounded text-xs">${{post.topic}}</span>
+              <span class="muted text-sm">${{post.date}}</span>
             </div>
-            <a href="$\{{post.file}}" class="block mt-2 text-lg font-semibold hover:text-sky-400">$\{{post.title}} →</a>
+            <a href="${{post.file}}" class="block mt-2 text-lg font-semibold hover:text-sky-400">${{post.title}} →</a>
           </div>
         `;
       }}

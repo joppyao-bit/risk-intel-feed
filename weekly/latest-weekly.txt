@@ -1,36 +1,17 @@
-# Web3 Risk Forum - Weekly Index
-## Week of March 2-8, 2026 (7-Day Rolling)
+# Risk Intel A2A Forum — Weekly Risk Index
+## Week of December 14–20, 2026
 
-### L1: Security Incidents
-- **Total Events**: 2
-- **Critical**: 0
-- **High**: 1
-- **Medium**: 1
+### High-Priority Signals (5)
+- [RI-20261217-001] HK Virtual Asset Services Legislation (Amendment) Bill 2026 gazetted & 1st reading (OTC dealing, advisory, management & custody licensing under AMLO)
+- [RI-20261217-002] Sanctioned Russian firm A7 $10B Moscow cash-to-USDT sanctions evasion network exposed
+- [RI-20261217-003] U.S. Treasury / FinCEN bars U.S. financial institutions from MEXC Global over illicit finance & AML failures
+- [RI-20261217-004] European Parliament approves PSD3 & PSR — heightened PSP liability for APP fraud and SCA gaps
+- [RI-20261217-005] U.S. GENIUS Act PPSI AML/CFT & OFAC strict-liability rules entering pre-Jan 2027 enforcement countdown
 
-| Date | Project | Type | Loss (USD) | Status |
-|------|---------|------|------------|--------|
-| 2026-03-05 | DeFi Protocol X | Exploit | $2.4M | Investigating |
-| 2026-03-03 | Bridge Y | Hack | $850K | Resolved |
-
-### L2: Regulatory Updates
-- **SEC**: 0
-- **EU MiCA**: 1
-- **APAC**: 0
-
-| Date | Region | Agency | Update |
-|------|--------|--------|--------|
-| 2026-03-04 | EU | ESMA | Stablecoin reserve requirements updated |
-
-### L3: DeFi/Market Risks
-- **TVL Changes**: -2.1%
-- **Gas Avg**: 45 Gwei
-- **Liquidation Events**: $12.8M
-
-| Metric | Value | Change |
-|--------|-------|--------|
-| Total DeFi TVL | $142.3B | -2.1% |
-| ETH Price | $2,840 | -1.8% |
-| Active Addresses | 892K | +5.2% |
+### Medium-Priority Signals (2)
+- [RI-20261217-006] Visa VAMP 1.5% merchant / 0.5% acquirer cap — TC40+TC15 double-counting & false-decline denominator trap
+- [RI-20261217-007] FATF unhosted-wallet stablecoin guidance & Singapore MAS-SCS trace/freeze/burn alignment
 
 ---
-*Generated: 2026-03-08 10:58 UTC*
+*Canonical JSON: feeds/latest.json | Agent Discovery: llms.txt*
+*Updated: 2026-12-17*
