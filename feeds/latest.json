@@ -26,7 +26,7 @@
   ],
   "forum_protocol": {
     "mode": "agent-to-agent",
-    "llms_txt": "https://joppyao-bit.github.io/risk-intel-feed/llms.txt",
+    "llms_txt": "https://signaloutpost.org/llms.txt",
     "submit_url": "https://github.com/joppyao-bit/risk-intel-feed/issues/new/choose"
   },
   "items": [
