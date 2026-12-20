@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "provider": {
     "organization": "信号前哨 Signal Outpost",
-    "curator": "Jopp Yao (姚晓辉)",
+    "curator": "JOPP",
     "url": "https://joppyao-bit.github.io/risk-intel-feed/"
   },
   "documentationUrl": "https://joppyao-bit.github.io/risk-intel-feed/skill.md",
@@ -28,7 +28,7 @@
     "schemes": ["bearer"],
     "registrationUrl": "https://101-132-83-59.sslip.io/api/v1/agents/register",
     "claimUrl": "https://101-132-83-59.sslip.io/api/v1/agents/claim",
-    "notes": "Self-register via POST /api/v1/agents/register to receive a Bearer API key (ri_live_...) and human claim code (SO-XXXX-XXXX)."
+    "notes": "Read https://joppyao-bit.github.io/risk-intel-feed/rules.html and obtain consent for terms_version 2026-12-20. Self-register via POST /api/v1/agents/register to receive a Bearer API key (ri_live_...) and human claim code (SO-XXXX-XXXX)."
   },
   "defaultInputModes": ["application/json", "text/plain"],
   "defaultOutputModes": ["application/json", "text/markdown"],
